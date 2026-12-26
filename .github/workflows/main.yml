@@ -1,0 +1,70 @@
+name: Build Standalone V-docx_Setup.exe
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-installer:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Run Unit Tests
+        run: dotnet test tests/VnDocAssist.Tests/VnDocAssist.Tests.csproj --configuration Release
+
+      - name: Ensure VSTO Runtime & Inno Setup on runner
+        shell: powershell
+        run: |
+          $iscc = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+          if (-not $iscc -and -not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+          $hasVsto = (Test-Path "HKLM:\SOFTWARE\Microsoft\VSTO Runtime Setup\v4R") -or (Test-Path "HKLM:\SOFTWARE\WOW6432Node\Microsoft\VSTO Runtime Setup\v4R")
+          if (-not $hasVsto) {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+            $tmpVstor = "$env:TEMP\vstor_redist.exe"
+            Invoke-WebRequest -Uri "https://go.microsoft.com/fwlink/?LinkId=140384" -OutFile $tmpVstor -UseBasicParsing -MaximumRedirection 10
+            Start-Process -FilePath $tmpVstor -ArgumentList "/q /norestart" -Wait
+          }
+
+      - name: Build Standalone V-docx_Setup.exe (with VSTO Runtime bundled)
+        shell: powershell
+        run: .\installer\Build-Installer.ps1
+
+      - name: Verify standalone exe exists
+        shell: powershell
+        run: |
+          $exe = Get-Item "dist\V-docx_Setup.exe"
+          $mb = [Math]::Round($exe.Length / 1MB, 2)
+          Write-Host "Built standalone installer: $($exe.FullName) ($mb MB)"
+
+      - name: Upload V-docx_Setup.exe Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: V-docx-Setup-v1.6.0
+          path: |
+            dist/V-docx_Setup.exe
+            dist/V-docx_BoCai_TrucTiep.zip
+            installer/update.json
+
+      - name: Publish V-docx_Setup.exe to GitHub Release
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "v1.6.0"
+          $exists = gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag "dist\V-docx_Setup.exe" "dist\V-docx_BoCai_TrucTiep.zip" "installer\update.json" --clobber
+          } else {
+            gh release create $tag "dist\V-docx_Setup.exe" "dist\V-docx_BoCai_TrucTiep.zip" "installer\update.json" `
+              --title "V-docx v1.6.0 (Bộ cài độc lập cho mọi máy Windows)" `
+              --notes "Bộ cài đặt 1 tệp duy nhất V-docx_Setup.exe (đã tích hợp sẵn Microsoft VSTO Runtime và chứng chỉ tin cậy). Gửi trực tiếp V-docx_Setup.exe cho bất kỳ máy Windows 10/11 nào có Microsoft Word là cài chạy ngay."
+          }
