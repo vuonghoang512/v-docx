@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - main
+    tags:
+      - 'v*'
 
 permissions:
   contents: write
@@ -16,6 +18,16 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
+      - name: Read version metadata
+        id: meta
+        shell: powershell
+        run: |
+          $meta = Get-Content "installer\update.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+          $ver = $meta.version.Trim()
+          Write-Output "version=$ver" >> $env:GITHUB_OUTPUT
+          Write-Output "tag=v$ver" >> $env:GITHUB_OUTPUT
+          Write-Host "Building V-docx v$ver"
+
       - name: Run Unit Tests
         run: dotnet test tests/VnDocAssist.Tests/VnDocAssist.Tests.csproj --configuration Release
 
@@ -26,6 +38,8 @@ jobs:
           if (-not $iscc -and -not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) {
             choco install innosetup -y --no-progress
           }
+
+          # Đảm bảo runner có VSTO Runtime (phòng trường hợp hình ảnh runner chưa nạp sẵn GAC)
           $hasVsto = (Test-Path "HKLM:\SOFTWARE\Microsoft\VSTO Runtime Setup\v4R") -or (Test-Path "HKLM:\SOFTWARE\WOW6432Node\Microsoft\VSTO Runtime Setup\v4R")
           if (-not $hasVsto) {
             [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -48,7 +62,7 @@ jobs:
       - name: Upload V-docx_Setup.exe Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: V-docx-Setup-v1.6.0
+          name: V-docx-Setup-${{ steps.meta.outputs.tag }}
           path: |
             dist/V-docx_Setup.exe
             dist/V-docx_BoCai_TrucTiep.zip
@@ -59,12 +73,23 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $tag = "v1.6.0"
-          $exists = gh release view $tag 2>$null
-          if ($LASTEXITCODE -eq 0) {
+          $meta = Get-Content "installer\update.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+          $ver = $meta.version.Trim()
+          $tag = "v$ver"
+          $notesFile = Join-Path $env:TEMP "release_notes.txt"
+          Set-Content -Path $notesFile -Value $meta.releaseNotes -Encoding UTF8
+
+          $ErrorActionPreference = "Continue"
+          gh release view $tag *> $null
+          $existsCode = $LASTEXITCODE
+          $ErrorActionPreference = "Stop"
+
+          if ($existsCode -eq 0) {
             gh release upload $tag "dist\V-docx_Setup.exe" "dist\V-docx_BoCai_TrucTiep.zip" "installer\update.json" --clobber
+            gh release edit $tag --title "V-docx v$ver (Bộ cài độc lập cho mọi máy Windows)" --notes-file $notesFile
           } else {
             gh release create $tag "dist\V-docx_Setup.exe" "dist\V-docx_BoCai_TrucTiep.zip" "installer\update.json" `
-              --title "V-docx v1.6.0 (Bộ cài độc lập cho mọi máy Windows)" `
-              --notes "Bộ cài đặt 1 tệp duy nhất V-docx_Setup.exe (đã tích hợp sẵn Microsoft VSTO Runtime và chứng chỉ tin cậy). Gửi trực tiếp V-docx_Setup.exe cho bất kỳ máy Windows 10/11 nào có Microsoft Word là cài chạy ngay."
+              --title "V-docx v$ver (Bộ cài độc lập cho mọi máy Windows)" `
+              --notes-file $notesFile `
+              --latest
           }
