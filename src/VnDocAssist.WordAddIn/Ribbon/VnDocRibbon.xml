@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui" onLoad="Ribbon_Load">
+  <ribbon>
+    <tabs>
+      <tab id="tabVnDocAssist" label="V-docx">
+
+        <!-- Nhóm 1: Khởi tạo văn bản, Dán sạch, Hình ảnh cố định & Chèn nhanh -->
+        <group id="grpTemplates" label="1. Khởi tạo &amp; Chèn">
+          <button id="btnOpenTemplateGallery"
+                  label="Kho mẫu (34 mẫu)"
+                  size="large"
+                  imageMso="FileNew"
+                  supertip="Mở kho 34 mẫu văn bản chuẩn NĐ 30/2020 (14 mẫu) và văn bản Đảng 05-HD/VPTW (20 mẫu, gồm 15 mẫu Đảng chung &amp; 5 mẫu chuyên đề UBKT)."
+                  onAction="OnOpenTemplateGallery" />
+          <button id="btnPasteClean"
+                  label="Dán sạch"
+                  size="large"
+                  imageMso="PasteTextOnly"
+                  supertip="Dán văn bản sạch đúng chuẩn (Times New Roman, giãn dòng 18pt / Before-After 6pt, tự nối dòng gãy và tự tách chữ bị dính khi copy từ file PDF)."
+                  onAction="OnPasteClean" />
+          <button id="btnInsertLockedImage"
+                  label="Chèn hình cố định"
+                  size="large"
+                  imageMso="PictureInsertFromFile"
+                  supertip="Chèn 1 hoặc nhiều hình ảnh cố định (1 ảnh hoặc 2 ảnh/hàng, có chú thích khóa dính, không nhảy chữ và không bị cắt ảnh) hoặc cố định toàn bộ ảnh đang có trong văn bản."
+                  onAction="OnOpenInsertLockedImage" />
+          <button id="btnTableOfContents"
+                  label="Tạo Mục lục"
+                  size="large"
+                  imageMso="TableOfContentsGallery"
+                  supertip="Tạo hoặc cập nhật Mục lục tự động chuẩn Times New Roman; tự động nhận diện đề mục tiếng Việt (Phần, Chương, I., 1., 1.1., Điều...)."
+                  onAction="OnOpenTableOfContents" />
+          <separator id="sepTpl1" />
+          <button id="btnQuickCongVan"
+                  label="Tạo Công văn"
+                  size="normal"
+                  imageMso="MailMergeStartLetters"
+                  onAction="OnQuickCreateCongVan" />
+          <button id="btnQuickQuyetDinh"
+                  label="Tạo Quyết định"
+                  size="normal"
+                  imageMso="FileDocumentInspect"
+                  onAction="OnQuickCreateQuyetDinh" />
+          <button id="btnQuickBaoCao"
+                  label="Tạo Báo cáo"
+                  size="normal"
+                  imageMso="CreateReport"
+                  onAction="OnQuickCreateBaoCao" />
+          <separator id="sepTpl2" />
+          <button id="btnInsertHeaderBlock"
+                  label="Chèn Quốc hiệu / Tiêu đề"
+                  size="normal"
+                  imageMso="HeaderInsert"
+                  supertip="Chèn nhanh bảng đầu trang chuẩn NĐ 30 (Quốc hiệu, Tiêu ngữ) hoặc 05-HD/VPTW (Đảng Cộng sản Việt Nam, đường kẻ Shape, dấu *)."
+                  onAction="OnInsertHeaderBlock" />
+          <button id="btnInsertFooterBlock"
+                  label="Chèn Nơi nhận &amp; Chữ ký"
+                  size="normal"
+                  imageMso="SignatureLineInsert"
+                  supertip="Chèn nhanh bảng 2 cột không viền cho Nơi nhận (dấu ;) và Khung chữ ký đúng chuẩn đang chọn."
+                  onAction="OnInsertSignatureBlock" />
+          <menu id="mnuInsertStamps"
+                label="Chèn Dấu &amp; Phụ lục"
+                size="normal"
+                imageMso="WatermarkGallery"
+                supertip="Chèn nhanh khung dấu Độ khẩn (KHẨN, THƯỢNG KHẨN, HỎA TỐC), Độ mật (MẬT, TỐI MẬT, TUYỆT MẬT) hoặc tiêu đề trang PHỤ LỤC chuẩn thể thức.">
+            <menuSeparator id="msepUrgency" title="Dấu chỉ Độ khẩn" />
+            <button id="btnStampKhan" label="KHẨN" imageMso="WatermarkGallery" onAction="OnInsertStampKhan" />
+            <button id="btnStampThuongKhan" label="THƯỢNG KHẨN" imageMso="WatermarkGallery" onAction="OnInsertStampThuongKhan" />
+            <button id="btnStampHoaToc" label="HỎA TỐC" imageMso="WatermarkGallery" onAction="OnInsertStampHoaToc" />
+            <menuSeparator id="msepConfidential" title="Dấu chỉ Độ mật" />
+            <button id="btnStampMat" label="MẬT" imageMso="Lock" onAction="OnInsertStampMat" />
+            <button id="btnStampToiMat" label="TỐI MẬT" imageMso="Lock" onAction="OnInsertStampToiMat" />
+            <button id="btnStampTuyetMat" label="TUYỆT MẬT" imageMso="Lock" onAction="OnInsertStampTuyetMat" />
+            <menuSeparator id="msepAppendix" title="Phụ lục văn bản" />
+            <button id="btnInsertPhuLuc" label="Chèn trang PHỤ LỤC chuẩn" imageMso="HeaderInsert" onAction="OnInsertPhuLuc" />
+          </menu>
+        </group>
+
+        <!-- Nhóm 2: Thể thức, Canh giãn dòng, Bảng biểu & Chữ ký -->
+        <group id="grpFormatting" label="2. Thể thức &amp; Dòng">
+          <dropDown id="ddStandard"
+                    label="Chuẩn:"
+                    sizeString="Hướng dẫn 05-HD/VPTW (Đảng)  "
+                    getSelectedItemIndex="GetSelectedStandardIndex"
+                    onAction="OnStandardChanged">
+            <item id="stdNd30" label="Nghị định 30/2020/NĐ-CP" />
+            <item id="stdHd05" label="Hướng dẫn 05-HD/VPTW (Đảng)" />
+          </dropDown>
+          <checkBox id="chkDuplexMirror"
+                    label="In 2 mặt (đảo lề 05-HD)"
+                    getPressed="GetDuplexMirrorPressed"
+                    onAction="OnDuplexMirrorChanged" />
+          <button id="btnConvertLegacyEncoding"
+                  label="Chuyển mã TCVN3 / VNI"
+                  size="normal"
+                  imageMso="FontDialog"
+                  supertip="Chuyển đổi tự động các đoạn dùng font .VnTime (TCVN3) hoặc VNI-Times sang Unicode (Times New Roman)."
+                  onAction="OnConvertLegacyEncoding" />
+          <separator id="sepFormat1" />
+          <button id="btnApplyStandard"
+                  label="Chuẩn hóa toàn bài"
+                  size="large"
+                  imageMso="PageSetupPageDialog"
+                  supertip="Tự nhận diện văn bản đã đánh sẵn (NĐ 30 hoặc 05-HD/VPTW) và định dạng tự động khổ A4, lề, Times New Roman, Tiêu đề, Trích yếu, Kính gửi, Căn cứ, Đề mục, giãn dòng 18pt (Before/After 6pt), Nơi nhận, Chữ ký và số trang căn giữa."
+                  onAction="OnApplyDocumentStandard" />
+          <button id="btnLineSpacing"
+                  label="Canh giãn dòng"
+                  size="large"
+                  imageMso="LineSpacing"
+                  supertip="Canh khoảng cách dòng &amp; đoạn mặc định 18pt (Before 6pt, After 6pt), giữ nguyên Tiêu đề, Nơi nhận, Chữ ký theo đúng Hướng dẫn 05-HD/VPTW."
+                  onAction="OnOpenLineSpacing" />
+          <separator id="sepFormat2" />
+          <button id="btnApplyPageNumber"
+                  label="Đánh số trang chuẩn"
+                  size="normal"
+                  imageMso="PageNumberInsert"
+                  supertip="Đánh số trang căn giữa chuẩn ở lề trên (cách mép trên 10mm) và tự động ẩn ở trang thứ nhất."
+                  onAction="OnApplyPageNumber" />
+          <button id="btnNormalizeTables"
+                  label="Chuẩn hóa Bảng biểu"
+                  size="normal"
+                  imageMso="TableAutoFitWindow"
+                  supertip="AutoFit bảng vừa khổ giấy A4, lặp dòng tiêu đề khi sang trang, chống tách đôi dòng, Times New Roman rõ nét (tự bỏ qua bảng Quốc hiệu &amp; Chữ ký)."
+                  onAction="OnNormalizeTables" />
+          <button id="btnPreventOrphanSig"
+                  label="Chống rớt chữ ký"
+                  size="normal"
+                  imageMso="Lock"
+                  supertip="Khóa chặt khung Nơi nhận &amp; Chữ ký gắn liền với đoạn cuối và co nhẹ giãn dòng trong giới hạn quy chuẩn để không bị rớt trơ trọi sang trang cuối."
+                  onAction="OnPreventOrphanSignature" />
+        </group>
+
+        <!-- Nhóm 3: Soát lỗi Chính tả & Trình bày tách riêng (Offline) -->
+        <group id="grpProofing" label="3. Soát lỗi (Offline)">
+          <button id="btnProofSpelling"
+                  label="Soát chính tả"
+                  size="large"
+                  imageMso="SpellingAndGrammar"
+                  supertip="Quét riêng lỗi chính tả tiếng Việt, bôi đỏ vị trí lỗi, gom nhóm lỗi giống nhau và đề xuất sửa theo ngữ cảnh (luôn hỏi trước khi sửa)."
+                  onAction="OnOpenSpellingProofing" />
+          <button id="btnProofPresentation"
+                  label="Soát trình bày"
+                  size="large"
+                  imageMso="FileDocumentInspect"
+                  supertip="Quét riêng lỗi trình bày &amp; thể thức (dấu câu, khoảng trắng, ngày tháng, số ký hiệu, lề, font, giãn dòng, số trang, bảng mã cũ)."
+                  onAction="OnOpenPresentationProofing" />
+          <button id="btnClearHighlights"
+                  label="Xóa bôi đỏ lỗi"
+                  size="large"
+                  imageMso="ClearFormatting"
+                  supertip="Xóa toàn bộ màu chữ đỏ đánh dấu lỗi chính tả trong văn bản về màu đen chuẩn."
+                  onAction="OnClearSpellingHighlights" />
+        </group>
+
+        <!-- Nhóm 4: Hồ sơ Đơn vị, Người ký, Cập nhật & Thông tin bản quyền -->
+        <group id="grpCustomize" label="4. Hồ sơ &amp; Thông tin">
+          <button id="btnCustomizeAgency"
+                  label="Đơn vị &amp; Người ký"
+                  size="large"
+                  imageMso="ControlProperties"
+                  supertip="Quản lý nhiều hồ sơ cơ quan/đơn vị, danh sách người ký, lưu thông tin và cập nhật ngay Tiêu đề &amp; Chữ ký vào văn bản đang mở."
+                  onAction="OnOpenAgencySettings" />
+          <dropDown id="ddAgencyProfile"
+                    label="Đơn vị:"
+                    sizeString="UBKT Đảng ủy xã Hàm Thạnh     "
+                    getItemCount="GetProfileCount"
+                    getItemID="GetProfileId"
+                    getItemLabel="GetProfileLabel"
+                    getSelectedItemIndex="GetSelectedProfileIndex"
+                    onAction="OnProfileSelected" />
+          <dropDown id="ddQuickSigner"
+                    label="Người ký:"
+                    sizeString="Nguyễn Văn A (CHỦ NHIỆM)     "
+                    getItemCount="GetSignerCount"
+                    getItemID="GetSignerId"
+                    getItemLabel="GetSignerLabel"
+                    getSelectedItemIndex="GetSelectedSignerIndex"
+                    onAction="OnSignerSelected" />
+          <separator id="sepAbout1" />
+          <button id="btnCheckUpdate"
+                  label="Cập nhật"
+                  size="large"
+                  imageMso="RefreshAll"
+                  supertip="Kiểm tra và cập nhật phiên bản mới cho V-docx (từ link trực tuyến, thư mục mạng nội bộ LAN/USB hoặc chọn tệp Setup.exe)."
+                  onAction="OnOpenUpdate" />
+          <button id="btnAbout"
+                  label="Bản quyền"
+                  size="large"
+                  imageMso="Info"
+                  supertip="Xem thông tin phiên bản V-docx v1.6.0 và bản quyền thuộc về Nguyễn Hoàng Vương — UBKT Đảng ủy xã Hàm Thạnh, tỉnh Lâm Đồng."
+                  onAction="OnOpenAbout" />
+        </group>
+
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>

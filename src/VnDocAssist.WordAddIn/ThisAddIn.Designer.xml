@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<HostItem xmlns="http://schemas.microsoft.com/office/vsto/2007/12/HostItem"
+          CanonicalName="AddIn"
+          Identifier="ThisAddIn"
+          PrimaryCookie="AddIn"
+          PrimaryType="Microsoft.Office.Tools.Word.AddIn"
+          UserClassName="ThisAddIn"
+          Namespace="VnDocAssist.WordAddIn">
+  <HostObject Name="Application"
+              Type="Microsoft.Office.Interop.Word.Application"
+              PrimaryCookie="Application" />
+</HostItem>

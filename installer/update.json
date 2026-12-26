@@ -1,0 +1,7 @@
+{
+  "version": "1.6.0",
+  "releaseDate": "2026-12-22",
+  "fileName": "V-docx_Setup.exe",
+  "downloadUrl": "https://github.com/vuonghoang512/v-docx/releases/latest/download/V-docx_Setup.exe",
+  "releaseNotes": "- Tích hợp tính năng Kiểm tra & Cập nhật phiên bản mới (trực tuyến, mạng nội bộ LAN hoặc chọn tệp Setup.exe).\n- Tự động nhận diện văn bản đã đánh sẵn (NĐ 30 hay Hướng dẫn 05-HD/VPTW) và định dạng đầy đủ Tiêu đề, Trích yếu, Kính gửi, Căn cứ, Đề mục, Nội dung, Nơi nhận và Chữ ký.\n- Sửa triệt để lỗi quét báo nhầm số trang chưa căn giữa.\n- Sửa lỗi báo nhầm chính tả với từ 'loại' và các vần oai/oay/oeo/uya/uyu tương tự."
+}
