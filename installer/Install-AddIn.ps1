@@ -162,7 +162,7 @@ function Register-WordAddInRegistry {
 
     New-Item -Path $AddInRegPath -Force | Out-Null
     Set-ItemProperty -Path $AddInRegPath -Name "FriendlyName" -Value "V-docx"
-    Set-ItemProperty -Path $AddInRegPath -Name "Description" -Value "V-docx v1.6.0 — Trợ lý soạn thảo, chuẩn hóa văn bản NĐ 30 & 05-HD/VPTW ngoại tuyến. Bản quyền © 2026 thuộc về Nguyễn Hoàng Vương — UBKT Đảng ủy xã Hàm Thạnh, tỉnh Lâm Đồng."
+    Set-ItemProperty -Path $AddInRegPath -Name "Description" -Value "V-docx v1.7.0 — Trợ lý soạn thảo, chuẩn hóa văn bản NĐ 30 & 05-HD/VPTW ngoại tuyến. Bản quyền © 2026 thuộc về Nguyễn Hoàng Vương — UBKT Đảng ủy xã Hàm Thạnh, tỉnh Lâm Đồng."
     Set-ItemProperty -Path $AddInRegPath -Name "LoadBehavior" -Type DWord -Value 3
     Set-ItemProperty -Path $AddInRegPath -Name "Manifest" -Value $manifestUri
 }
@@ -220,7 +220,7 @@ function Write-InstallVerificationLog {
         $vstoOk = Test-VstoRuntimeInstalled
         $manifestVal = (Get-ItemProperty -Path $AddInRegPath -Name "Manifest" -ErrorAction SilentlyContinue).Manifest
         $lines = @(
-            "V-docx v1.6.0 Install Verification ($(Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))",
+            "V-docx v1.7.0 Install Verification ($(Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))",
             "InstallDir: $Folder",
             "VSTO Runtime Installed: $vstoOk",
             "VSTO Inclusion List Registered: $InclusionOk",
@@ -308,7 +308,7 @@ switch ($Action) {
     }
 
     "Install" {
-        Write-Host "=== CAI DAT ADD-IN WORD: V-DOCX (v1.6.0) ===" -ForegroundColor Cyan
+        Write-Host "=== CAI DAT ADD-IN WORD: V-DOCX (v1.7.0) ===" -ForegroundColor Cyan
 
         $wordProc = Get-Process -Name "WINWORD" -ErrorAction SilentlyContinue
         if ($wordProc) {

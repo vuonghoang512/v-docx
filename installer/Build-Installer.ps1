@@ -20,7 +20,7 @@ $StagingDir = Join-Path $DistDir "staging"
 $PortableDir = Join-Path $DistDir "V-docx_BoCai_TrucTiep"
 
 Write-Host "==============================================================" -ForegroundColor Cyan
-Write-Host "  DONG GOI BO CAI DAT WORD ADD-IN: V-DOCX (v1.6.0)" -ForegroundColor Cyan
+Write-Host "  DONG GOI BO CAI DAT WORD ADD-IN: V-DOCX (v1.7.0)" -ForegroundColor Cyan
 Write-Host "  Ban quyen (c) 2026 Nguyen Hoang Vuong - UBKT Dang uy xa Ham Thanh" -ForegroundColor Cyan
 Write-Host "==============================================================" -ForegroundColor Cyan
 

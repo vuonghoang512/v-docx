@@ -49,33 +49,34 @@ namespace VnDocAssist.WordAddIn.UI
 
         private void InitializeUi(string scopeTitle)
         {
+            float scale = DpiUiHelper.GetEffectiveDpiScale(this);
+            int S(int px) => DpiUiHelper.S(px, scale);
+
             Text = $"{AppMetadata.AppName} - Xem trước & Xác nhận sửa lỗi theo ngữ cảnh";
-            ClientSize = new Size(650, 485);
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            StartPosition = FormStartPosition.CenterParent;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            Font = new Font("Segoe UI", 9.5F);
+            Font = new Font("Segoe UI", 9.2F);
             BackColor = Color.White;
 
             int totalOccurrences = _groups.Sum(g => g.Occurrences.Count);
 
-            // Header banner
-            var headerPanel = new Panel
+            // Header banner (AutoSize + tự xuống dòng)
+            var headerPanel = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 76,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1,
                 BackColor = Color.FromArgb(240, 247, 255),
-                Padding = new Padding(14, 10, 14, 8)
+                Padding = DpiUiHelper.ScalePadding(14, 10, 14, 10, scale)
             };
+            headerPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 
             var lblHeading = new Label
             {
                 Text = $"V-docx đề xuất sửa {totalOccurrences} lỗi ({_groups.Count} nhóm lỗi giống nhau) — {scopeTitle}",
-                Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
+                Font = new Font("Segoe UI", 10.2F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(13, 71, 161),
                 AutoSize = true,
-                Location = new Point(14, 10)
+                Margin = new Padding(0, 0, 0, S(4))
             };
 
             var lblGuide = new Label
@@ -83,21 +84,27 @@ namespace VnDocAssist.WordAddIn.UI
                 Text = "Kiểm tra nhanh danh sách bên dưới. Bỏ tích những mục bạn muốn giữ nguyên — văn bản chỉ thay đổi sau khi bấm \"Đồng ý sửa\".",
                 Font = new Font("Segoe UI", 8.8F),
                 ForeColor = Color.FromArgb(55, 65, 81),
-                AutoSize = false,
-                Size = new Size(620, 34),
-                Location = new Point(14, 34)
+                AutoSize = true,
+                Margin = Padding.Empty
             };
 
-            headerPanel.Controls.Add(lblHeading);
-            headerPanel.Controls.Add(lblGuide);
+            headerPanel.Controls.Add(lblHeading, 0, 0);
+            headerPanel.Controls.Add(lblGuide, 0, 1);
 
-            // Bottom area: Context preview + quick select + Confirm/Cancel
-            var bottomPanel = new Panel
+            DpiUiHelper.BindWrappingWidth(lblHeading, headerPanel, S(34));
+            DpiUiHelper.BindWrappingWidth(lblGuide, headerPanel, S(34));
+
+            // Bottom area: Context preview + thanh nút tự xuống dòng khi màn hình nhỏ
+            var bottomPanel = new TableLayoutPanel
             {
                 Dock = DockStyle.Bottom,
-                Height = 148,
-                Padding = new Padding(14, 6, 14, 10)
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1,
+                BackColor = Color.FromArgb(248, 249, 250),
+                Padding = DpiUiHelper.ScalePadding(14, 8, 14, 10, scale)
             };
+            bottomPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 
             var lblCtxTitle = new Label
             {
@@ -105,77 +112,111 @@ namespace VnDocAssist.WordAddIn.UI
                 AutoSize = true,
                 Font = new Font("Segoe UI", 8.8F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(75, 85, 99),
-                Location = new Point(14, 6)
+                Margin = new Padding(0, 0, 0, S(4))
             };
 
             _txtContext = new TextBox
             {
-                Location = new Point(14, 26),
-                Size = new Size(622, 54),
+                Dock = DockStyle.Fill,
+                Height = S(56),
                 Multiline = true,
                 ReadOnly = true,
                 ScrollBars = ScrollBars.Vertical,
                 BackColor = Color.FromArgb(250, 250, 245),
-                Font = new Font("Segoe UI", 9F)
+                Font = new Font("Segoe UI", 9F),
+                Margin = new Padding(0, 0, 0, S(8))
             };
 
-            var btnSelectAll = new Button
+            var actionBar = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 2,
+                Margin = Padding.Empty
+            };
+            actionBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
+            actionBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
+
+            var leftActions = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = true,
+                Margin = Padding.Empty
+            };
+
+            var btnSelectAll = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Chọn tất cả",
-                Location = new Point(14, 92),
-                Size = new Size(92, 32)
-            };
+                Margin = new Padding(0, S(2), S(6), S(2))
+            }, scale, minWidth96: 88, minHeight96: 30);
             btnSelectAll.Click += (s, e) => SetAllChecked(true);
 
-            var btnUnselectAll = new Button
+            var btnUnselectAll = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Bỏ chọn hết",
-                Location = new Point(112, 92),
-                Size = new Size(96, 32)
-            };
+                Margin = new Padding(0, S(2), S(8), S(2))
+            }, scale, minWidth96: 90, minHeight96: 30);
             btnUnselectAll.Click += (s, e) => SetAllChecked(false);
 
             _lblSelectionCount = new Label
             {
-                Location = new Point(216, 99),
-                Size = new Size(165, 22),
+                AutoSize = true,
                 Font = new Font("Segoe UI", 8.8F, FontStyle.Italic),
-                ForeColor = Color.FromArgb(55, 65, 81)
+                ForeColor = Color.FromArgb(55, 65, 81),
+                Margin = new Padding(0, S(8), S(6), S(2))
             };
 
-            _btnConfirm = new Button
+            leftActions.Controls.Add(btnSelectAll);
+            leftActions.Controls.Add(btnUnselectAll);
+            leftActions.Controls.Add(_lblSelectionCount);
+
+            var rightActions = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.RightToLeft,
+                WrapContents = true,
+                Margin = Padding.Empty
+            };
+
+            var btnCancel = DpiUiHelper.StyleButton(new Button
+            {
+                Text = "Không sửa",
+                DialogResult = DialogResult.Cancel,
+                Margin = new Padding(S(6), S(2), 0, S(2))
+            }, scale, minWidth96: 90, minHeight96: 34);
+
+            _btnConfirm = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Đồng ý sửa",
-                Location = new Point(386, 90),
-                Size = new Size(150, 36),
                 BackColor = Color.FromArgb(25, 135, 84),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold)
-            };
+                Font = new Font("Segoe UI", 9.2F, FontStyle.Bold),
+                Margin = new Padding(S(6), S(2), 0, S(2))
+            }, scale, minWidth96: 145, minHeight96: 34);
             _btnConfirm.Click += OnConfirmClicked;
 
-            var btnCancel = new Button
-            {
-                Text = "Không sửa",
-                Location = new Point(542, 90),
-                Size = new Size(94, 36),
-                DialogResult = DialogResult.Cancel
-            };
+            rightActions.Controls.Add(btnCancel);
+            rightActions.Controls.Add(_btnConfirm);
 
-            bottomPanel.Controls.Add(lblCtxTitle);
-            bottomPanel.Controls.Add(_txtContext);
-            bottomPanel.Controls.Add(btnSelectAll);
-            bottomPanel.Controls.Add(btnUnselectAll);
-            bottomPanel.Controls.Add(_lblSelectionCount);
-            bottomPanel.Controls.Add(_btnConfirm);
-            bottomPanel.Controls.Add(btnCancel);
+            actionBar.Controls.Add(leftActions, 0, 0);
+            actionBar.Controls.Add(rightActions, 1, 0);
 
-            // Center ListView
+            bottomPanel.Controls.Add(lblCtxTitle, 0, 0);
+            bottomPanel.Controls.Add(_txtContext, 0, 1);
+            bottomPanel.Controls.Add(actionBar, 0, 2);
+
+            // Center ListView với cột chia tỷ lệ tự động
             var listWrapper = new Panel
             {
                 Dock = DockStyle.Fill,
-                Padding = new Padding(14, 8, 14, 4)
+                Padding = DpiUiHelper.ScalePadding(14, 8, 14, 6, scale)
             };
 
             _lvGroups = new ListView
@@ -188,12 +229,18 @@ namespace VnDocAssist.WordAddIn.UI
                 HideSelection = false,
                 MultiSelect = false
             };
-            _lvGroups.Columns.Add("Nội dung lỗi", 155);
-            _lvGroups.Columns.Add("Đề xuất sửa thành", 155);
-            _lvGroups.Columns.Add("Số chỗ", 68);
-            _lvGroups.Columns.Add("Ghi chú", 220);
+            _lvGroups.Columns.Add("Nội dung lỗi", S(155));
+            _lvGroups.Columns.Add("Đề xuất sửa thành", S(155));
+            _lvGroups.Columns.Add("Số chỗ", S(70));
+            _lvGroups.Columns.Add("Ghi chú", S(220));
             _lvGroups.SelectedIndexChanged += OnGroupSelected;
             _lvGroups.ItemChecked += OnGroupItemChecked;
+
+            DpiUiHelper.AttachProportionalColumns(
+                _lvGroups,
+                new[] { 0.25, 0.25, 0.13, 0.37 },
+                new[] { 105, 105, 58, 130 },
+                scale);
 
             listWrapper.Controls.Add(_lvGroups);
 
@@ -202,6 +249,8 @@ namespace VnDocAssist.WordAddIn.UI
             Controls.Add(headerPanel);
             AcceptButton = _btnConfirm;
             CancelButton = btnCancel;
+
+            DpiUiHelper.ApplyResponsiveDialog(this, idealWidth96: 700, idealHeight96: 520, minWidth96: 500, minHeight96: 360, dpiScale: scale);
         }
 
         private void PopulateList()

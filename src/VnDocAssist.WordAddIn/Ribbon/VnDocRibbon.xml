@@ -81,7 +81,7 @@
         <group id="grpFormatting" label="2. Thể thức &amp; Dòng">
           <dropDown id="ddStandard"
                     label="Chuẩn:"
-                    sizeString="Hướng dẫn 05-HD/VPTW (Đảng)  "
+                    sizeString="Hướng dẫn 05-HD/VPTW"
                     getSelectedItemIndex="GetSelectedStandardIndex"
                     onAction="OnStandardChanged">
             <item id="stdNd30" label="Nghị định 30/2020/NĐ-CP" />
@@ -163,7 +163,7 @@
                   onAction="OnOpenAgencySettings" />
           <dropDown id="ddAgencyProfile"
                     label="Đơn vị:"
-                    sizeString="UBKT Đảng ủy xã Hàm Thạnh     "
+                    sizeString="UBKT Đảng ủy xã Hàm"
                     getItemCount="GetProfileCount"
                     getItemID="GetProfileId"
                     getItemLabel="GetProfileLabel"
@@ -171,7 +171,7 @@
                     onAction="OnProfileSelected" />
           <dropDown id="ddQuickSigner"
                     label="Người ký:"
-                    sizeString="Nguyễn Văn A (CHỦ NHIỆM)     "
+                    sizeString="Nguyễn Văn A (CN)  "
                     getItemCount="GetSignerCount"
                     getItemID="GetSignerId"
                     getItemLabel="GetSignerLabel"
@@ -188,7 +188,7 @@
                   label="Bản quyền"
                   size="large"
                   imageMso="Info"
-                  supertip="Xem thông tin phiên bản V-docx v1.6.0 và bản quyền thuộc về Nguyễn Hoàng Vương — UBKT Đảng ủy xã Hàm Thạnh, tỉnh Lâm Đồng."
+                  supertip="Xem thông tin phiên bản V-docx v1.7.0 và bản quyền thuộc về Nguyễn Hoàng Vương — UBKT Đảng ủy xã Hàm Thạnh, tỉnh Lâm Đồng."
                   onAction="OnOpenAbout" />
         </group>
 

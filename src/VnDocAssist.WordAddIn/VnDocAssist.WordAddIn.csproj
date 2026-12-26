@@ -34,7 +34,7 @@
     <PublisherName>Nguyễn Hoàng Vương — Ủy ban Kiểm tra Đảng ủy xã Hàm Thạnh, tỉnh Lâm Đồng</PublisherName>
     <SupportUrl />
     <FriendlyName>V-docx</FriendlyName>
-    <OfficeApplicationDescription>V-docx v1.6.0 — Trợ lý soạn thảo, chuẩn hóa văn bản hành chính (NĐ 30/2020/NĐ-CP) &amp; văn bản Đảng (05-HD/VPTW) ngoại tuyến. Bản quyền © 2026 thuộc về Nguyễn Hoàng Vương — Ủy ban Kiểm tra Đảng ủy xã Hàm Thạnh, tỉnh Lâm Đồng.</OfficeApplicationDescription>
+    <OfficeApplicationDescription>V-docx v1.7.0 — Trợ lý soạn thảo, chuẩn hóa văn bản hành chính (NĐ 30/2020/NĐ-CP) &amp; văn bản Đảng (05-HD/VPTW) ngoại tuyến. Bản quyền © 2026 thuộc về Nguyễn Hoàng Vương — Ủy ban Kiểm tra Đảng ủy xã Hàm Thạnh, tỉnh Lâm Đồng.</OfficeApplicationDescription>
     <LoadBehavior>3</LoadBehavior>
     <SignManifests Condition="Exists('..\..\installer\cert\VnDocAssist_CodeSign.pfx')">true</SignManifests>
     <ManifestKeyFile Condition="Exists('..\..\installer\cert\VnDocAssist_CodeSign.pfx')">..\..\installer\cert\VnDocAssist_CodeSign.pfx</ManifestKeyFile>
@@ -130,6 +130,7 @@
     <Compile Include="Services\WordDocumentScanner.cs" />
     <Compile Include="Services\WordFormatApplier.cs" />
     <Compile Include="Services\WordTemplateBuilder.cs" />
+    <Compile Include="UI\DpiUiHelper.cs" />
     <Compile Include="UI\ProofingTaskPaneControl.cs">
       <SubType>UserControl</SubType>
     </Compile>

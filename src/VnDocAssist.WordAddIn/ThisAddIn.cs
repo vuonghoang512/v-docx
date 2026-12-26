@@ -105,7 +105,15 @@ namespace VnDocAssist.WordAddIn
                 RequestCloseWordForUpdate,
                 preloadedResult))
             {
-                dlg.ShowDialog();
+                IWin32Window owner = DpiUiHelper.GetWordOwnerWindow(Application);
+                if (owner != null)
+                {
+                    dlg.ShowDialog(owner);
+                }
+                else
+                {
+                    dlg.ShowDialog();
+                }
             }
         }
 
@@ -184,7 +192,18 @@ namespace VnDocAssist.WordAddIn
                 var control = new ProofingTaskPaneControl(this);
                 pane = CustomTaskPanes.Add(control, "V-docx - Soát lỗi & Thể thức", activeWindow);
                 pane.DockPosition = MsoCTPDockPosition.msoCTPDockPositionRight;
-                pane.Width = 420;
+
+                int preferredWidth = DpiUiHelper.GetPreferredTaskPaneWidth(control, Application);
+                try
+                {
+                    pane.Width = preferredWidth;
+                }
+                catch
+                {
+                    // Office giới hạn chiều rộng tối đa bằng 1/2 cửa sổ Word nếu cửa sổ đang thu nhỏ
+                    try { pane.Width = Math.Min(380, preferredWidth); } catch { }
+                }
+
                 _proofingPanes[activeWindow] = pane;
             }
 

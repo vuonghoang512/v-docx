@@ -68,17 +68,22 @@ namespace VnDocAssist.WordAddIn.UI
 
         private void InitializeUi()
         {
+            float scale = DpiUiHelper.GetEffectiveDpiScale(this, DpiUiHelper.GetActiveWordHwnd(_addIn.Application));
+            int S(int px) => DpiUiHelper.S(px, scale);
+
+            AutoScaleMode = AutoScaleMode.None;
             Font = new Font("Segoe UI", 9F);
             BackColor = Color.White;
-            Padding = new Padding(8);
+            Padding = DpiUiHelper.ScalePadding(8, 8, 8, 6, scale);
 
-            // 1. Phần trên: Chọn chuẩn + Quét lại + 3 chế độ đơn giản
+            // 1. Phần trên: Chọn chuẩn + Quét lại + 3 chế độ đơn giản (AutoSize tự co giãn theo DPI)
             var topPanel = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
                 AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 ColumnCount = 2,
-                Padding = new Padding(0, 0, 0, 6)
+                Padding = new Padding(0, 0, 0, S(6))
             };
             topPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             topPanel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -89,7 +94,7 @@ namespace VnDocAssist.WordAddIn.UI
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(13, 71, 161),
-                Margin = new Padding(0, 0, 0, 4)
+                Margin = new Padding(0, 0, 0, S(4))
             };
             topPanel.Controls.Add(lblTitle, 0, 0);
             topPanel.SetColumnSpan(lblTitle, 2);
@@ -97,7 +102,9 @@ namespace VnDocAssist.WordAddIn.UI
             _cboStandard = new ComboBox
             {
                 Dock = DockStyle.Fill,
-                DropDownStyle = ComboBoxStyle.DropDownList
+                Anchor = AnchorStyles.Left | AnchorStyles.Right,
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Margin = new Padding(0, S(2), 0, S(2))
             };
             _cboStandard.Items.Add("Nghị định 30/2020/NĐ-CP");
             _cboStandard.Items.Add("Hướng dẫn 05-HD/VPTW (Đảng)");
@@ -109,17 +116,15 @@ namespace VnDocAssist.WordAddIn.UI
             };
             topPanel.Controls.Add(_cboStandard, 0, 1);
 
-            _btnScan = new Button
+            _btnScan = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Quét lại",
-                AutoSize = true,
                 BackColor = Color.FromArgb(13, 110, 253),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-                Padding = new Padding(10, 2, 10, 2),
-                Margin = new Padding(6, 0, 0, 0)
-            };
+                Margin = new Padding(S(6), 0, 0, 0)
+            }, scale, minWidth96: 74, minHeight96: 26, padH96: 10, padV96: 2);
             _btnScan.Click += (s, e) => RunScan();
             topPanel.Controls.Add(_btnScan, 1, 1);
 
@@ -127,12 +132,13 @@ namespace VnDocAssist.WordAddIn.UI
             {
                 Dock = DockStyle.Fill,
                 AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 FlowDirection = FlowDirection.LeftToRight,
                 WrapContents = true,
-                Margin = new Padding(0, 6, 0, 2)
+                Margin = new Padding(0, S(6), 0, S(2))
             };
 
-            _radModeSpelling = new RadioButton { Text = "Chính tả", AutoSize = true, Margin = new Padding(0, 0, 12, 0) };
+            _radModeSpelling = new RadioButton { Text = "Chính tả", AutoSize = true, Margin = new Padding(0, 0, S(10), S(2)) };
             _radModeSpelling.CheckedChanged += (s, e) =>
             {
                 if (!_updatingModeUi && _radModeSpelling.Checked)
@@ -141,7 +147,7 @@ namespace VnDocAssist.WordAddIn.UI
                 }
             };
 
-            _radModePresentation = new RadioButton { Text = "Trình bày & Thể thức", AutoSize = true, Margin = new Padding(0, 0, 12, 0) };
+            _radModePresentation = new RadioButton { Text = "Trình bày & Thể thức", AutoSize = true, Margin = new Padding(0, 0, S(10), S(2)) };
             _radModePresentation.CheckedChanged += (s, e) =>
             {
                 if (!_updatingModeUi && _radModePresentation.Checked)
@@ -150,7 +156,7 @@ namespace VnDocAssist.WordAddIn.UI
                 }
             };
 
-            _radModeAll = new RadioButton { Text = "Tất cả", AutoSize = true, Checked = true };
+            _radModeAll = new RadioButton { Text = "Tất cả", AutoSize = true, Checked = true, Margin = new Padding(0, 0, 0, S(2)) };
             _radModeAll.CheckedChanged += (s, e) =>
             {
                 if (!_updatingModeUi && _radModeAll.Checked)
@@ -171,7 +177,7 @@ namespace VnDocAssist.WordAddIn.UI
                 AutoSize = true,
                 Checked = true,
                 ForeColor = Color.FromArgb(165, 29, 45),
-                Margin = new Padding(0, 2, 0, 2)
+                Margin = new Padding(0, S(2), 0, S(2))
             };
             topPanel.Controls.Add(_chkHighlightRed, 0, 3);
             topPanel.SetColumnSpan(_chkHighlightRed, 2);
@@ -181,36 +187,42 @@ namespace VnDocAssist.WordAddIn.UI
                 Text = "Bấm \"Quét lại\" để kiểm tra văn bản hiện tại.",
                 AutoSize = true,
                 ForeColor = Color.FromArgb(55, 65, 81),
-                Margin = new Padding(0, 4, 0, 2)
+                Margin = new Padding(0, S(4), 0, S(2))
             };
             topPanel.Controls.Add(_lblSummary, 0, 4);
             topPanel.SetColumnSpan(_lblSummary, 2);
 
-            // 2. Phần dưới: Ngữ cảnh + Ô sửa thành + 2 nút sửa chính (luôn hỏi trước khi sửa) + thanh tiện ích nhỏ
-            var bottomPanel = new Panel
+            // 2. Phần dưới: AutoSize TableLayoutPanel — KHÔNG dùng chiều cao cố định để không cắt nút ở DPI 150%-200%
+            var bottomPanel = new TableLayoutPanel
             {
                 Dock = DockStyle.Bottom,
-                Height = 250,
-                Padding = new Padding(0, 6, 0, 0)
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1,
+                Padding = new Padding(0, S(6), 0, 0)
             };
+            bottomPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 
             _txtContext = new TextBox
             {
-                Dock = DockStyle.Top,
+                Dock = DockStyle.Fill,
                 Multiline = true,
                 ReadOnly = true,
-                Height = 68,
+                Height = S(62),
                 ScrollBars = ScrollBars.Vertical,
                 BackColor = Color.FromArgb(250, 250, 245),
-                Font = new Font("Segoe UI", 8.8F)
+                Font = new Font("Segoe UI", 8.8F),
+                Margin = new Padding(0, 0, 0, S(6))
             };
+            bottomPanel.Controls.Add(_txtContext, 0, 0);
 
             var replacePanel = new TableLayoutPanel
             {
-                Dock = DockStyle.Top,
-                Height = 34,
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 ColumnCount = 2,
-                Padding = new Padding(0, 6, 0, 0)
+                Margin = new Padding(0, 0, 0, S(6))
             };
             replacePanel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             replacePanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
@@ -219,103 +231,119 @@ namespace VnDocAssist.WordAddIn.UI
                 Text = "Sửa thành:",
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-                Anchor = AnchorStyles.Left
+                Anchor = AnchorStyles.Left,
+                Margin = new Padding(0, S(4), S(6), S(2))
             }, 0, 0);
 
-            _txtReplacement = new TextBox { Dock = DockStyle.Fill };
+            _txtReplacement = new TextBox { Dock = DockStyle.Fill, Margin = new Padding(0, S(2), 0, S(2)) };
             _txtReplacement.TextChanged += (s, e) => UpdateActionButtons();
             replacePanel.Controls.Add(_txtReplacement, 1, 0);
+            bottomPanel.Controls.Add(replacePanel, 0, 1);
 
-            // Nút 1: Sửa lỗi đang chọn (tự động hỏi sửa 1 chỗ hay hàng loạt các chỗ giống nhau)
-            var primaryBtnPanel = new Panel
-            {
-                Dock = DockStyle.Top,
-                Height = 78,
-                Padding = new Padding(0, 6, 0, 2)
-            };
-
-            _btnFixSelected = new Button
+            _btnFixSelected = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Sửa lỗi đang chọn (Hỏi xác nhận)",
-                Dock = DockStyle.Top,
-                Height = 33,
+                Dock = DockStyle.Fill,
                 Enabled = false,
                 BackColor = Color.FromArgb(13, 110, 253),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold)
-            };
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Margin = new Padding(0, 0, 0, S(5))
+            }, scale, minWidth96: 120, minHeight96: 32, padH96: 8, padV96: 4);
             _btnFixSelected.Click += OnFixSelectedGroup;
+            bottomPanel.Controls.Add(_btnFixSelected, 0, 2);
 
-            var spacer = new Panel { Dock = DockStyle.Top, Height = 5 };
-
-            _btnAutoFixContextual = new Button
+            _btnAutoFixContextual = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Tự sửa theo ngữ cảnh (Xem trước & Hỏi trước khi sửa)",
-                Dock = DockStyle.Top,
-                Height = 34,
+                Dock = DockStyle.Fill,
                 Enabled = false,
                 BackColor = Color.FromArgb(25, 135, 84),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold)
-            };
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Margin = new Padding(0, 0, 0, S(6))
+            }, scale, minWidth96: 120, minHeight96: 34, padH96: 8, padV96: 4);
             _btnAutoFixContextual.Click += OnAutoFixContextualWithPreview;
+            bottomPanel.Controls.Add(_btnAutoFixContextual, 0, 3);
 
-            primaryBtnPanel.Controls.Add(_btnAutoFixContextual);
-            primaryBtnPanel.Controls.Add(spacer);
-            primaryBtnPanel.Controls.Add(_btnFixSelected);
-
-            // Hàng nút phụ gọn nhẹ
+            // Hàng nút phụ tự xuống dòng khi khung bên phải hẹp hoặc phóng đại DPI cao
             var secondaryRow = new FlowLayoutPanel
             {
-                Dock = DockStyle.Top,
-                Height = 36,
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 FlowDirection = FlowDirection.LeftToRight,
-                WrapContents = false,
-                Padding = new Padding(0, 4, 0, 0)
+                WrapContents = true,
+                Margin = new Padding(0, 0, 0, S(4))
             };
 
-            _btnNextOccurrence = new Button { Text = "Xem chỗ kế", Width = 86, Height = 28, Enabled = false };
+            _btnNextOccurrence = DpiUiHelper.StyleButton(new Button
+            {
+                Text = "Xem chỗ kế",
+                Enabled = false,
+                Margin = new Padding(0, 0, S(4), S(4))
+            }, scale, minWidth96: 76, minHeight96: 27, padH96: 7, padV96: 2);
             _btnNextOccurrence.Click += OnJumpNextOccurrence;
 
-            _btnIgnore = new Button { Text = "Bỏ qua", Width = 68, Height = 28, Enabled = false };
+            _btnIgnore = DpiUiHelper.StyleButton(new Button
+            {
+                Text = "Bỏ qua",
+                Enabled = false,
+                Margin = new Padding(0, 0, S(4), S(4))
+            }, scale, minWidth96: 60, minHeight96: 27, padH96: 7, padV96: 2);
             _btnIgnore.Click += OnIgnoreSelectedGroup;
 
-            _btnAddDict = new Button { Text = "Thêm từ điển", Width = 96, Height = 28, Enabled = false };
+            _btnAddDict = DpiUiHelper.StyleButton(new Button
+            {
+                Text = "Thêm từ điển",
+                Enabled = false,
+                Margin = new Padding(0, 0, S(4), S(4))
+            }, scale, minWidth96: 84, minHeight96: 27, padH96: 7, padV96: 2);
             _btnAddDict.Click += OnAddToDictionary;
 
-            _btnClearHighlights = new Button
+            _btnClearHighlights = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Xóa bôi đỏ",
-                Width = 82,
-                Height = 28,
-                ForeColor = Color.FromArgb(165, 29, 45)
-            };
+                ForeColor = Color.FromArgb(165, 29, 45),
+                Margin = new Padding(0, 0, 0, S(4))
+            }, scale, minWidth96: 74, minHeight96: 27, padH96: 7, padV96: 2);
             _btnClearHighlights.Click += OnClearAllHighlights;
 
             secondaryRow.Controls.Add(_btnNextOccurrence);
             secondaryRow.Controls.Add(_btnIgnore);
             secondaryRow.Controls.Add(_btnAddDict);
             secondaryRow.Controls.Add(_btnClearHighlights);
+            bottomPanel.Controls.Add(secondaryRow, 0, 4);
 
             var lblFooterCredit = new Label
             {
                 Text = AppMetadata.ShortCopyrightLine,
-                Dock = DockStyle.Bottom,
-                Height = 18,
-                Font = new Font("Segoe UI", 7.5F, FontStyle.Italic),
+                AutoSize = true,
+                Font = new Font("Segoe UI", 7.6F, FontStyle.Italic),
                 ForeColor = Color.FromArgb(115, 120, 128),
-                TextAlign = ContentAlignment.MiddleLeft
+                Margin = Padding.Empty
+            };
+            bottomPanel.Controls.Add(lblFooterCredit, 0, 5);
+
+            // Tự cập nhật chiều rộng xuống dòng khi người dùng kéo rộng/hẹp bảng tác vụ
+            DpiUiHelper.BindWrappingWidth(lblTitle, this, S(24));
+            DpiUiHelper.BindWrappingWidth(_chkHighlightRed, this, S(24));
+            DpiUiHelper.BindWrappingWidth(_lblSummary, this, S(24));
+            DpiUiHelper.BindWrappingWidth(lblFooterCredit, this, S(24));
+
+            // Thu gọn nhẹ ô ngữ cảnh nếu cửa sổ Word có chiều cao thấp (màn hình nhỏ / chia đôi cửa sổ)
+            SizeChanged += (s, e) =>
+            {
+                int desiredCtxHeight = Height > 0 && Height < S(560) ? S(44) : S(62);
+                if (_txtContext.Height != desiredCtxHeight)
+                {
+                    _txtContext.Height = desiredCtxHeight;
+                }
             };
 
-            bottomPanel.Controls.Add(lblFooterCredit);
-            bottomPanel.Controls.Add(secondaryRow);
-            bottomPanel.Controls.Add(primaryBtnPanel);
-            bottomPanel.Controls.Add(replacePanel);
-            bottomPanel.Controls.Add(_txtContext);
-
-            // 3. Danh sách lỗi đã gom nhóm gọn gàng ở giữa
+            // 3. Danh sách lỗi đã gom nhóm gọn gàng ở giữa (cột tự chia tỷ lệ)
             _lvGroups = new ListView
             {
                 Dock = DockStyle.Fill,
@@ -325,11 +353,17 @@ namespace VnDocAssist.WordAddIn.UI
                 HideSelection = false,
                 MultiSelect = false
             };
-            _lvGroups.Columns.Add("Lỗi phát hiện", 145);
-            _lvGroups.Columns.Add("Đề xuất sửa", 145);
-            _lvGroups.Columns.Add("Số chỗ", 62);
+            _lvGroups.Columns.Add("Lỗi phát hiện", S(145));
+            _lvGroups.Columns.Add("Đề xuất sửa", S(145));
+            _lvGroups.Columns.Add("Số chỗ", S(64));
             _lvGroups.SelectedIndexChanged += OnGroupSelected;
             _lvGroups.DoubleClick += (s, e) => OnFixSelectedGroup(s, e);
+
+            DpiUiHelper.AttachProportionalColumns(
+                _lvGroups,
+                new[] { 0.41, 0.41, 0.18 },
+                new[] { 90, 90, 54 },
+                scale);
 
             Controls.Add(_lvGroups);
             Controls.Add(bottomPanel);

@@ -16,6 +16,7 @@ namespace VnDocAssist.WordAddIn.UI
         private readonly AgencySettings _settings;
         private DocumentStandard _selectedStandard;
         private bool _updatingUi;
+        private float _dpiScale = 1.0f;
 
         private RadioButton _radNd30Default;
         private RadioButton _radHd05Default;
@@ -50,43 +51,54 @@ namespace VnDocAssist.WordAddIn.UI
 
         private void InitializeUi(bool hasTextSelection)
         {
+            _dpiScale = DpiUiHelper.GetEffectiveDpiScale(this);
+            int S(int px) => DpiUiHelper.S(px, _dpiScale);
+
             Text = "V-docx - Canh khoảng cách dòng & đoạn (NĐ 30 & 05-HD/VPTW)";
-            ClientSize = new Size(560, 505);
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            StartPosition = FormStartPosition.CenterParent;
-            MaximizeBox = false;
-            MinimizeBox = false;
             Font = new Font("Segoe UI", 9F);
             BackColor = Color.White;
 
-            var mainLayout = new TableLayoutPanel
+            var scrollBody = new Panel
             {
                 Dock = DockStyle.Fill,
-                ColumnCount = 1,
-                RowCount = 4,
-                Padding = new Padding(12),
-                AutoScroll = false
+                AutoScroll = true,
+                Padding = DpiUiHelper.ScalePadding(12, 10, 12, 8, _dpiScale)
+            };
+
+            var mainLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1
             };
             mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 106F));
-            mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 212F));
-            mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 112F));
-            mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
 
             // 1. Nhóm chọn chế độ mặc định / tùy chỉnh
             var grpPreset = new GroupBox
             {
                 Text = "1. Chọn quy chuẩn mặc định hoặc tùy chỉnh",
                 Dock = DockStyle.Fill,
-                Padding = new Padding(10, 6, 10, 6),
-                Margin = new Padding(0, 0, 0, 6)
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = DpiUiHelper.ScalePadding(10, 6, 10, 8, _dpiScale),
+                Margin = new Padding(0, 0, 0, S(8))
             };
+
+            var presetStack = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1
+            };
+            presetStack.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 
             _radNd30Default = new RadioButton
             {
                 Text = "Mặc định Nghị định 30/2020/NĐ-CP (1,0 – 1,5 dòng; cách đoạn ≥ 6pt)",
                 AutoSize = true,
-                Location = new Point(12, 22)
+                Margin = new Padding(0, S(2), 0, S(4))
             };
             _radNd30Default.CheckedChanged += (s, e) =>
             {
@@ -99,7 +111,7 @@ namespace VnDocAssist.WordAddIn.UI
             {
                 Text = "Mặc định Hướng dẫn 05-HD/VPTW (Exactly 18pt; Before 6pt, After 6pt)",
                 AutoSize = true,
-                Location = new Point(12, 46)
+                Margin = new Padding(0, 0, 0, S(4))
             };
             _radHd05Default.CheckedChanged += (s, e) =>
             {
@@ -112,7 +124,7 @@ namespace VnDocAssist.WordAddIn.UI
             {
                 Text = "Tùy chỉnh khoảng cách dòng & đoạn theo ý muốn",
                 AutoSize = true,
-                Location = new Point(12, 70)
+                Margin = new Padding(0, 0, 0, S(2))
             };
             _radCustom.CheckedChanged += (s, e) =>
             {
@@ -120,36 +132,52 @@ namespace VnDocAssist.WordAddIn.UI
                 UpdateComplianceLabel();
             };
 
-            grpPreset.Controls.Add(_radNd30Default);
-            grpPreset.Controls.Add(_radHd05Default);
-            grpPreset.Controls.Add(_radCustom);
+            presetStack.Controls.Add(_radNd30Default, 0, 0);
+            presetStack.Controls.Add(_radHd05Default, 0, 1);
+            presetStack.Controls.Add(_radCustom, 0, 2);
+            DpiUiHelper.BindWrappingWidth(_radNd30Default, grpPreset, S(34));
+            DpiUiHelper.BindWrappingWidth(_radHd05Default, grpPreset, S(34));
+            DpiUiHelper.BindWrappingWidth(_radCustom, grpPreset, S(34));
+            grpPreset.Controls.Add(presetStack);
 
             // 2. Nhóm thông số chi tiết + nút chọn nhanh
             var grpParams = new GroupBox
             {
                 Text = "2. Thông số giãn dòng & khoảng cách đoạn",
                 Dock = DockStyle.Fill,
-                Padding = new Padding(10, 6, 10, 6),
-                Margin = new Padding(0, 0, 0, 6)
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = DpiUiHelper.ScalePadding(10, 6, 10, 8, _dpiScale),
+                Margin = new Padding(0, 0, 0, S(8))
             };
+
+            var paramsOuter = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1
+            };
+            paramsOuter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 
             var paramGrid = new TableLayoutPanel
             {
-                Dock = DockStyle.Top,
-                Height = 96,
-                ColumnCount = 4,
-                RowCount = 3
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 4
             };
-            paramGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130));
-            paramGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 155));
-            paramGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 105));
-            paramGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            paramGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            paramGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            paramGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            paramGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
 
-            paramGrid.Controls.Add(new Label { Text = "Kiểu giãn dòng:", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
+            paramGrid.Controls.Add(new Label { Text = "Kiểu giãn dòng:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, S(4), S(8), S(4)) }, 0, 0);
             _cboMode = new ComboBox
             {
                 Dock = DockStyle.Fill,
-                DropDownStyle = ComboBoxStyle.DropDownList
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Margin = new Padding(0, S(2), 0, S(4))
             };
             _cboMode.Items.Add("Multiple (bội số dòng - NĐ 30)");
             _cboMode.Items.Add("Exactly (cố định pt - HD 05)");
@@ -158,7 +186,7 @@ namespace VnDocAssist.WordAddIn.UI
             paramGrid.Controls.Add(_cboMode, 1, 0);
             paramGrid.SetColumnSpan(_cboMode, 3);
 
-            paramGrid.Controls.Add(new Label { Text = "Khoảng cách dòng:", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
+            paramGrid.Controls.Add(new Label { Text = "Khoảng cách dòng:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, S(4), S(8), S(4)) }, 0, 1);
             _numLineValue = new NumericUpDown
             {
                 Dock = DockStyle.Fill,
@@ -166,7 +194,8 @@ namespace VnDocAssist.WordAddIn.UI
                 Increment = 0.05M,
                 Minimum = 0.5M,
                 Maximum = 60M,
-                Value = 1.15M
+                Value = 1.15M,
+                Margin = new Padding(0, S(2), S(6), S(4))
             };
             _numLineValue.ValueChanged += OnValueEditedByUser;
             paramGrid.Controls.Add(_numLineValue, 1, 1);
@@ -176,35 +205,38 @@ namespace VnDocAssist.WordAddIn.UI
                 Text = "dòng",
                 AutoSize = true,
                 Anchor = AnchorStyles.Left,
-                ForeColor = Color.FromArgb(64, 64, 64)
+                ForeColor = Color.FromArgb(64, 64, 64),
+                Margin = new Padding(S(4), S(4), 0, S(4))
             };
             paramGrid.Controls.Add(_lblLineUnit, 2, 1);
             paramGrid.SetColumnSpan(_lblLineUnit, 2);
 
-            paramGrid.Controls.Add(new Label { Text = "Trước đoạn (Before):", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 2);
+            paramGrid.Controls.Add(new Label { Text = "Trước đoạn (Before):", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, S(4), S(8), S(2)) }, 0, 2);
             _numSpaceBefore = new NumericUpDown
             {
-                Width = 75,
+                Width = S(82),
                 DecimalPlaces = 1,
                 Increment = 1M,
                 Minimum = 0M,
                 Maximum = 72M,
                 Value = 6M,
-                Anchor = AnchorStyles.Left
+                Anchor = AnchorStyles.Left,
+                Margin = new Padding(0, S(2), S(8), S(2))
             };
             _numSpaceBefore.ValueChanged += OnValueEditedByUser;
             paramGrid.Controls.Add(_numSpaceBefore, 1, 2);
 
-            paramGrid.Controls.Add(new Label { Text = "Sau đoạn (After):", AutoSize = true, Anchor = AnchorStyles.Left }, 2, 2);
+            paramGrid.Controls.Add(new Label { Text = "Sau đoạn (After):", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(S(6), S(4), S(8), S(2)) }, 2, 2);
             _numSpaceAfter = new NumericUpDown
             {
-                Width = 75,
+                Width = S(82),
                 DecimalPlaces = 1,
                 Increment = 1M,
                 Minimum = 0M,
                 Maximum = 72M,
                 Value = 6M,
-                Anchor = AnchorStyles.Left
+                Anchor = AnchorStyles.Left,
+                Margin = new Padding(0, S(2), 0, S(2))
             };
             _numSpaceAfter.ValueChanged += OnValueEditedByUser;
             paramGrid.Controls.Add(_numSpaceAfter, 3, 2);
@@ -213,125 +245,157 @@ namespace VnDocAssist.WordAddIn.UI
             {
                 Text = "Chọn nhanh mức chuẩn:",
                 AutoSize = true,
-                Dock = DockStyle.Top,
-                Padding = new Padding(0, 4, 0, 2),
+                Margin = new Padding(0, S(8), 0, S(4)),
                 ForeColor = Color.FromArgb(64, 64, 64)
             };
 
             _quickChipsPanel = new FlowLayoutPanel
             {
-                Dock = DockStyle.Top,
-                Height = 34,
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 FlowDirection = FlowDirection.LeftToRight,
-                WrapContents = false
+                WrapContents = true,
+                Margin = new Padding(0, 0, 0, S(4))
             };
 
             _lblCompliance = new Label
             {
-                Dock = DockStyle.Fill,
-                AutoSize = false,
-                Padding = new Padding(0, 4, 0, 0),
+                AutoSize = true,
+                Margin = new Padding(0, S(4), 0, 0),
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Italic)
             };
+            DpiUiHelper.BindWrappingWidth(_lblCompliance, grpParams, S(34));
 
-            grpParams.Controls.Add(_lblCompliance);
-            grpParams.Controls.Add(_quickChipsPanel);
-            grpParams.Controls.Add(lblQuick);
-            grpParams.Controls.Add(paramGrid);
+            paramsOuter.Controls.Add(paramGrid, 0, 0);
+            paramsOuter.Controls.Add(lblQuick, 0, 1);
+            paramsOuter.Controls.Add(_quickChipsPanel, 0, 2);
+            paramsOuter.Controls.Add(_lblCompliance, 0, 3);
+            grpParams.Controls.Add(paramsOuter);
 
             // 3. Phạm vi áp dụng & lưu mặc định
             var grpScope = new GroupBox
             {
                 Text = "3. Phạm vi áp dụng",
                 Dock = DockStyle.Fill,
-                Padding = new Padding(10, 6, 10, 6),
-                Margin = new Padding(0, 0, 0, 6)
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = DpiUiHelper.ScalePadding(10, 6, 10, 8, _dpiScale),
+                Margin = Padding.Empty
+            };
+
+            var scopeLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1
+            };
+            scopeLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+
+            var scopeRadios = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = true,
+                Margin = new Padding(0, S(2), 0, S(4))
             };
 
             _radScopeDocument = new RadioButton
             {
                 Text = "Toàn bộ nội dung văn bản",
                 AutoSize = true,
-                Location = new Point(12, 22),
-                Checked = !hasTextSelection
+                Checked = !hasTextSelection,
+                Margin = new Padding(0, 0, S(18), S(2))
             };
 
             _radScopeSelection = new RadioButton
             {
                 Text = "Chỉ các đoạn đang bôi đen trong Word",
                 AutoSize = true,
-                Location = new Point(220, 22),
-                Checked = hasTextSelection
+                Checked = hasTextSelection,
+                Margin = new Padding(0, 0, 0, S(2))
             };
+
+            scopeRadios.Controls.Add(_radScopeDocument);
+            scopeRadios.Controls.Add(_radScopeSelection);
 
             _chkSkipTables = new CheckBox
             {
                 Text = "Giữ nguyên Tiêu đề, bảng Quốc hiệu, Nơi nhận, Chữ ký đúng chuẩn Hướng dẫn 05",
                 AutoSize = true,
-                Location = new Point(12, 48),
-                Checked = true
+                Checked = true,
+                Margin = new Padding(0, S(2), 0, S(4))
             };
 
             _chkSaveAsDefault = new CheckBox
             {
                 Text = "Lưu thông số này làm mặc định cho các lần chuẩn hóa tiếp theo",
                 AutoSize = true,
-                Location = new Point(12, 74),
-                Checked = false
+                Checked = false,
+                Margin = new Padding(0, 0, 0, S(2))
             };
 
-            grpScope.Controls.Add(_radScopeDocument);
-            grpScope.Controls.Add(_radScopeSelection);
-            grpScope.Controls.Add(_chkSkipTables);
-            grpScope.Controls.Add(_chkSaveAsDefault);
+            scopeLayout.Controls.Add(scopeRadios, 0, 0);
+            scopeLayout.Controls.Add(_chkSkipTables, 0, 1);
+            scopeLayout.Controls.Add(_chkSaveAsDefault, 0, 2);
+            DpiUiHelper.BindWrappingWidth(_chkSkipTables, grpScope, S(34));
+            DpiUiHelper.BindWrappingWidth(_chkSaveAsDefault, grpScope, S(34));
+            grpScope.Controls.Add(scopeLayout);
 
-            // 4. Thanh nút thao tác
+            mainLayout.Controls.Add(grpPreset, 0, 0);
+            mainLayout.Controls.Add(grpParams, 0, 1);
+            mainLayout.Controls.Add(grpScope, 0, 2);
+            scrollBody.Controls.Add(mainLayout);
+
+            // 4. Thanh nút thao tác cố định dưới đáy
             var footerPanel = new FlowLayoutPanel
             {
-                Dock = DockStyle.Fill,
+                Dock = DockStyle.Bottom,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 FlowDirection = FlowDirection.RightToLeft,
-                Padding = new Padding(0, 6, 0, 0)
+                WrapContents = true,
+                BackColor = Color.FromArgb(248, 249, 250),
+                Padding = DpiUiHelper.ScalePadding(12, 8, 12, 8, _dpiScale)
             };
 
-            var btnCancel = new Button
+            var btnCancel = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Hủy",
-                Width = 85,
-                Height = 32,
-                DialogResult = DialogResult.Cancel
-            };
+                DialogResult = DialogResult.Cancel,
+                Margin = new Padding(S(6), 0, 0, 0)
+            }, _dpiScale, minWidth96: 84, minHeight96: 32);
 
-            var btnApply = new Button
+            var btnApply = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Áp dụng ngay",
-                Width = 120,
-                Height = 32,
                 BackColor = Color.FromArgb(13, 110, 253),
                 ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
-            };
+                FlatStyle = FlatStyle.Flat,
+                Margin = new Padding(S(6), 0, 0, 0)
+            }, _dpiScale, minWidth96: 120, minHeight96: 32);
             btnApply.Click += OnApplyClicked;
 
-            var btnResetBaseline = new Button
+            var btnResetBaseline = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Khôi phục mặc định chuẩn",
-                Width = 180,
-                Height = 32
-            };
+                Margin = new Padding(0, 0, S(6), 0)
+            }, _dpiScale, minWidth96: 175, minHeight96: 32);
             btnResetBaseline.Click += (s, e) => LoadDefaultsForStandard(_selectedStandard, useSavedSettings: false);
 
             footerPanel.Controls.Add(btnCancel);
             footerPanel.Controls.Add(btnApply);
             footerPanel.Controls.Add(btnResetBaseline);
 
-            mainLayout.Controls.Add(grpPreset, 0, 0);
-            mainLayout.Controls.Add(grpParams, 0, 1);
-            mainLayout.Controls.Add(grpScope, 0, 2);
-            mainLayout.Controls.Add(footerPanel, 0, 3);
-
-            Controls.Add(mainLayout);
+            Controls.Add(scrollBody);
+            Controls.Add(footerPanel);
             AcceptButton = btnApply;
             CancelButton = btnCancel;
+
+            DpiUiHelper.ApplyResponsiveDialog(this, idealWidth96: 600, idealHeight96: 560, minWidth96: 460, minHeight96: 380, dpiScale: _dpiScale);
         }
 
         private void LoadDefaultsForStandard(DocumentStandard standard, bool useSavedSettings)
@@ -419,17 +483,14 @@ namespace VnDocAssist.WordAddIn.UI
 
         private void AddChip(string label, LineSpacingMode mode, double value)
         {
-            var btn = new Button
+            var btn = DpiUiHelper.StyleButton(new Button
             {
                 Text = label,
-                AutoSize = true,
-                Height = 26,
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(240, 245, 255),
                 ForeColor = Color.FromArgb(13, 71, 161),
-                Margin = new Padding(0, 2, 6, 2),
-                Padding = new Padding(4, 0, 4, 0)
-            };
+                Margin = DpiUiHelper.ScalePadding(0, 2, 6, 4, _dpiScale)
+            }, _dpiScale, minWidth96: 54, minHeight96: 26, padH96: 8, padV96: 2);
             btn.FlatAppearance.BorderColor = Color.FromArgb(180, 205, 245);
             btn.Click += (s, e) =>
             {

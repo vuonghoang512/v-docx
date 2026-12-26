@@ -6,7 +6,7 @@
 ; =============================================================================
 
 #define MyAppName "V-docx"
-#define MyAppVersion "1.6.0"
+#define MyAppVersion "1.7.0"
 #define MyAppPublisher "Nguyễn Hoàng Vương — Ủy ban Kiểm tra Đảng ủy xã Hàm Thạnh, tỉnh Lâm Đồng"
 #define AddInKey "VnDocAssist.WordAddIn"
 
@@ -50,7 +50,7 @@ Source: "Install-AddIn.ps1"; DestDir: "{app}"; Flags: ignoreversion
 [Registry]
 ; Đăng ký Word VSTO Add-in cho người dùng hiện tại (hoạt động với cả Office 32-bit và 64-bit)
 Root: HKCU; Subkey: "Software\Microsoft\Office\Word\Addins\{#AddInKey}"; ValueType: string; ValueName: "FriendlyName"; ValueData: "V-docx"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Microsoft\Office\Word\Addins\{#AddInKey}"; ValueType: string; ValueName: "Description"; ValueData: "V-docx v1.6.0 — Trợ lý soạn thảo, chuẩn hóa văn bản NĐ 30 & 05-HD/VPTW ngoại tuyến. Bản quyền © 2026 thuộc về Nguyễn Hoàng Vương — UBKT Đảng ủy xã Hàm Thạnh, tỉnh Lâm Đồng."; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Microsoft\Office\Word\Addins\{#AddInKey}"; ValueType: string; ValueName: "Description"; ValueData: "V-docx v1.7.0 — Trợ lý soạn thảo, chuẩn hóa văn bản NĐ 30 & 05-HD/VPTW ngoại tuyến. Bản quyền © 2026 thuộc về Nguyễn Hoàng Vương — UBKT Đảng ủy xã Hàm Thạnh, tỉnh Lâm Đồng."; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Microsoft\Office\Word\Addins\{#AddInKey}"; ValueType: dword; ValueName: "LoadBehavior"; ValueData: 3; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Microsoft\Office\Word\Addins\{#AddInKey}"; ValueType: string; ValueName: "Manifest"; ValueData: "file:///{app}\VnDocAssist.WordAddIn.vsto|vstolocal"; Flags: uninsdeletekey
 

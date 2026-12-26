@@ -249,7 +249,7 @@ namespace VnDocAssist.WordAddIn.Ribbon
 
                 using (var dialog = new LineSpacingForm(_addIn.ActiveStandard, _addIn.CurrentSettings, hasSelection))
                 {
-                    if (dialog.ShowDialog() == DialogResult.OK && dialog.ResultOptions != null)
+                    if (ShowOwnedDialog(dialog) == DialogResult.OK && dialog.ResultOptions != null)
                     {
                         int updated = _addIn.FormatApplier.ApplyLineSpacing(doc, dialog.ResultOptions);
                         if (dialog.SaveAsDefault)
@@ -282,7 +282,7 @@ namespace VnDocAssist.WordAddIn.Ribbon
 
                 using (var dialog = new TableOfContentsForm(hasExistingToc))
                 {
-                    if (dialog.ShowDialog() == DialogResult.OK && dialog.ResultOptions != null)
+                    if (ShowOwnedDialog(dialog) == DialogResult.OK && dialog.ResultOptions != null)
                     {
                         var result = _addIn.FormatApplier.InsertOrUpdateTableOfContents(
                             doc,
@@ -349,7 +349,7 @@ namespace VnDocAssist.WordAddIn.Ribbon
             {
                 using (var dialog = new TemplateGalleryForm(_addIn.CurrentSettings, _addIn.ActiveStandard))
                 {
-                    if (dialog.ShowDialog() == DialogResult.OK && dialog.ResultRequest != null)
+                    if (ShowOwnedDialog(dialog) == DialogResult.OK && dialog.ResultRequest != null)
                     {
                         BuiltDocumentModel model = TemplateRepository.BuildDocument(dialog.ResultRequest);
                         if (dialog.CreateNewDocument)
@@ -403,7 +403,7 @@ namespace VnDocAssist.WordAddIn.Ribbon
 
                 using (var form = new AgencySettingsForm(_addIn.CurrentSettings, _addIn.SettingsStore, activeDoc != null, hasHeaderOrSig))
                 {
-                    DialogResult dlgResult = form.ShowDialog();
+                    DialogResult dlgResult = ShowOwnedDialog(form);
                     if (dlgResult == DialogResult.OK || form.HasSavedChanges)
                     {
                         _addIn.ActiveStandard = _addIn.CurrentSettings.DefaultStandard;
@@ -457,7 +457,7 @@ namespace VnDocAssist.WordAddIn.Ribbon
             {
                 using (var form = new AboutForm(() => _addIn.OpenUpdateDialog()))
                 {
-                    form.ShowDialog();
+                    ShowOwnedDialog(form);
                 }
             });
         }
@@ -510,7 +510,7 @@ namespace VnDocAssist.WordAddIn.Ribbon
                 Word.Document doc = _addIn.Application.ActiveDocument;
                 using (var dialog = new InsertLockedImageForm())
                 {
-                    if (dialog.ShowDialog() == DialogResult.OK && dialog.ResultOptions != null)
+                    if (ShowOwnedDialog(dialog) == DialogResult.OK && dialog.ResultOptions != null)
                     {
                         if (dialog.ResultOptions.LockAllExistingInstead)
                         {
@@ -613,6 +613,12 @@ namespace VnDocAssist.WordAddIn.Ribbon
                 Word.Document newDoc = _addIn.Application.Documents.Add();
                 _addIn.TemplateBuilder.BuildIntoDocument(newDoc, model, _addIn.CurrentSettings);
             });
+        }
+
+        private DialogResult ShowOwnedDialog(Form dialog)
+        {
+            IWin32Window owner = DpiUiHelper.GetWordOwnerWindow(_addIn.Application);
+            return owner != null ? dialog.ShowDialog(owner) : dialog.ShowDialog();
         }
 
         private static void ExecuteSafe(Action action)

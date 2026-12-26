@@ -7,35 +7,38 @@ namespace VnDocAssist.WordAddIn.UI
 {
     /// <summary>
     /// Hộp thoại giới thiệu sản phẩm và thông tin bản quyền của Add-in V-docx.
+    /// Tự động thích ứng độ phân giải cao (High-DPI 125%–250%) và màn hình nhỏ.
     /// </summary>
     public sealed class AboutForm : Form
     {
         public AboutForm(Action onCheckUpdate = null)
         {
+            float scale = DpiUiHelper.GetEffectiveDpiScale(this);
+            int S(int px) => DpiUiHelper.S(px, scale);
+
             Text = $"Thông tin & Bản quyền - {AppMetadata.AppName}";
-            ClientSize = new Size(540, 392);
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            StartPosition = FormStartPosition.CenterParent;
-            MaximizeBox = false;
-            MinimizeBox = false;
             Font = new Font("Segoe UI", 9.5F);
             BackColor = Color.White;
 
-            var headerPanel = new Panel
+            // Header (AutoSize để chữ lớn ở DPI 150%-200% không bao giờ bị cắt)
+            var headerPanel = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 76,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1,
                 BackColor = Color.FromArgb(13, 71, 161),
-                Padding = new Padding(16, 12, 16, 10)
+                Padding = DpiUiHelper.ScalePadding(16, 12, 16, 12, scale)
             };
+            headerPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 
             var lblApp = new Label
             {
                 Text = $"{AppMetadata.AppName}  (v{AppMetadata.AppVersion})",
-                Font = new Font("Segoe UI", 16F, FontStyle.Bold),
+                Font = new Font("Segoe UI", 15.5F, FontStyle.Bold),
                 ForeColor = Color.White,
                 AutoSize = true,
-                Location = new Point(16, 10)
+                Margin = new Padding(0, 0, 0, S(3))
             };
 
             var lblSub = new Label
@@ -44,26 +47,37 @@ namespace VnDocAssist.WordAddIn.UI
                 Font = new Font("Segoe UI", 9.5F),
                 ForeColor = Color.FromArgb(220, 235, 255),
                 AutoSize = true,
-                Location = new Point(18, 44)
+                Margin = Padding.Empty
             };
 
-            headerPanel.Controls.Add(lblApp);
-            headerPanel.Controls.Add(lblSub);
+            headerPanel.Controls.Add(lblApp, 0, 0);
+            headerPanel.Controls.Add(lblSub, 0, 1);
 
-            var bodyPanel = new Panel
+            // Body cuộn dọc an toàn khi màn hình nhỏ
+            var bodyScroll = new Panel
             {
                 Dock = DockStyle.Fill,
-                Padding = new Padding(18, 12, 18, 8)
+                AutoScroll = true,
+                BackColor = Color.White,
+                Padding = DpiUiHelper.ScalePadding(16, 12, 16, 10, scale)
             };
+
+            var bodyTable = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1
+            };
+            bodyTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 
             var lblCopyright = new Label
             {
                 Text = $"{AppMetadata.CopyrightNotice}\r\n{AppMetadata.AuthorUnitDisplay}",
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(20, 40, 80),
-                AutoSize = false,
-                Size = new Size(504, 48),
-                Location = new Point(18, 12)
+                AutoSize = true,
+                Margin = new Padding(0, 0, 0, S(8))
             };
 
             var lblUsage = new Label
@@ -71,61 +85,68 @@ namespace VnDocAssist.WordAddIn.UI
                 Text = AppMetadata.UsageNote,
                 Font = new Font("Segoe UI", 8.8F, FontStyle.Italic),
                 ForeColor = Color.FromArgb(75, 85, 99),
-                AutoSize = false,
-                Size = new Size(504, 38),
-                Location = new Point(18, 62)
+                AutoSize = true,
+                Margin = new Padding(0, 0, 0, S(10))
             };
 
             var lblDesc = new Label
             {
                 Text =
-                    "Tính năng nổi bật (v1.6.0):\r\n" +
-                    "• Kiểm tra & Cập nhật phiên bản mới (trực tuyến, thư mục nội bộ LAN/USB hoặc tệp Setup.exe).\r\n" +
+                    $"Tính năng nổi bật (v{AppMetadata.AppVersion}):\r\n" +
+                    "• Tối ưu hiển thị thích ứng hoàn toàn cho màn hình độ phân giải cao (High-DPI 125%–250%) và laptop màn hình nhỏ (không cắt nút, không chồng chữ).\r\n" +
+                    "• Kiểm tra & Cập nhật phiên bản mới (trực tuyến GitHub, thư mục nội bộ LAN/USB hoặc tệp Setup.exe).\r\n" +
                     "• Tự nhận diện văn bản đã đánh sẵn (NĐ 30 hoặc 05-HD/VPTW) và tự định dạng chuẩn từng thành phần.\r\n" +
-                    "• Soát lỗi đơn giản: gom nhóm lỗi giống nhau, đề xuất theo ngữ cảnh, luôn hỏi trước khi sửa, sửa lỗi quét số trang & từ 'loại'.\r\n" +
-                    "• Dán sạch 1 bấm (tách chữ dính PDF), Kho 34 mẫu xã Hàm Thạnh (Shape gạch chân, Nơi nhận dấu ;).\r\n" +
-                    "• Canh giãn dòng mặc định 18pt (Before/After 6pt), Chèn hình cố định, Chuẩn hóa bảng, Chống rớt chữ ký, Mục lục.",
+                    "• Soát lỗi đơn giản: gom nhóm lỗi giống nhau, đề xuất theo ngữ cảnh, luôn hỏi trước khi sửa.\r\n" +
+                    "• Dán sạch 1 bấm (tách chữ dính PDF), Kho 34 mẫu xã Hàm Thạnh (Shape gạch chân, Nơi nhận dấu ;), Canh giãn dòng 18pt, Chèn hình cố định, Chuẩn hóa bảng, Chống rớt chữ ký, Mục lục.",
                 Font = new Font("Segoe UI", 9F),
                 ForeColor = Color.FromArgb(45, 55, 72),
-                AutoSize = false,
-                Size = new Size(504, 155),
-                Location = new Point(18, 106)
+                AutoSize = true,
+                Margin = Padding.Empty
             };
 
-            bodyPanel.Controls.Add(lblCopyright);
-            bodyPanel.Controls.Add(lblUsage);
-            bodyPanel.Controls.Add(lblDesc);
+            bodyTable.Controls.Add(lblCopyright, 0, 0);
+            bodyTable.Controls.Add(lblUsage, 0, 1);
+            bodyTable.Controls.Add(lblDesc, 0, 2);
+            bodyScroll.Controls.Add(bodyTable);
 
+            int wrapReserve = S(48);
+            DpiUiHelper.BindWrappingWidth(lblSub, headerPanel, S(36));
+            DpiUiHelper.BindWrappingWidth(lblCopyright, bodyScroll, wrapReserve);
+            DpiUiHelper.BindWrappingWidth(lblUsage, bodyScroll, wrapReserve);
+            DpiUiHelper.BindWrappingWidth(lblDesc, bodyScroll, wrapReserve);
+
+            // Footer luôn cố định ở đáy
             var footerPanel = new FlowLayoutPanel
             {
                 Dock = DockStyle.Bottom,
-                Height = 48,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 FlowDirection = FlowDirection.RightToLeft,
-                Padding = new Padding(12, 6, 16, 8)
+                WrapContents = true,
+                BackColor = Color.FromArgb(248, 249, 250),
+                Padding = DpiUiHelper.ScalePadding(12, 8, 14, 8, scale)
             };
 
-            var btnClose = new Button
+            var btnClose = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Đóng",
-                Width = 90,
-                Height = 32,
                 DialogResult = DialogResult.OK,
                 BackColor = Color.FromArgb(13, 110, 253),
                 ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
-            };
+                FlatStyle = FlatStyle.Flat,
+                Margin = new Padding(S(6), 0, 0, 0)
+            }, scale, minWidth96: 90, minHeight96: 32);
 
             footerPanel.Controls.Add(btnClose);
 
             if (onCheckUpdate != null)
             {
-                var btnUpdate = new Button
+                var btnUpdate = DpiUiHelper.StyleButton(new Button
                 {
                     Text = "Kiểm tra cập nhật...",
-                    Width = 148,
-                    Height = 32,
-                    Margin = new Padding(0, 0, 8, 0)
-                };
+                    Margin = new Padding(0, 0, S(6), 0)
+                }, scale, minWidth96: 145, minHeight96: 32);
+
                 btnUpdate.Click += (s, e) =>
                 {
                     Close();
@@ -134,11 +155,13 @@ namespace VnDocAssist.WordAddIn.UI
                 footerPanel.Controls.Add(btnUpdate);
             }
 
-            Controls.Add(bodyPanel);
+            Controls.Add(bodyScroll);
             Controls.Add(footerPanel);
             Controls.Add(headerPanel);
             AcceptButton = btnClose;
             CancelButton = btnClose;
+
+            DpiUiHelper.ApplyResponsiveDialog(this, idealWidth96: 560, idealHeight96: 440, minWidth96: 420, minHeight96: 320, dpiScale: scale);
         }
     }
 }

@@ -534,14 +534,76 @@ namespace VnDocAssist.Tests
         }
 
         [Fact]
-        public void AppMetadata_ShouldReflectVersion160AndApprovedCopyright()
+        public void AppMetadata_ShouldReflectVersion170AndApprovedCopyright()
         {
             Assert.Equal("V-docx", AppMetadata.AppName);
-            Assert.Equal("1.6.0", AppMetadata.AppVersion);
+            Assert.Equal("1.7.0", AppMetadata.AppVersion);
             Assert.Contains("© 2026", AppMetadata.CopyrightNotice);
             Assert.Contains("Nguyễn Hoàng Vương", AppMetadata.CopyrightNotice);
             Assert.Contains("Ủy ban Kiểm tra Đảng ủy xã Hàm Thạnh, tỉnh Lâm Đồng", AppMetadata.AuthorUnitDisplay);
-            Assert.Contains("v1.6.0", AppMetadata.ShortCopyrightLine);
+            Assert.Contains("v1.7.0", AppMetadata.ShortCopyrightLine);
+        }
+
+        [Theory]
+        [InlineData(1280, 680, 1.0f)]   // Laptop nhỏ 1280x720 @ 100%
+        [InlineData(1366, 728, 1.0f)]   // Laptop phổ thông 1366x768 @ 100%
+        [InlineData(1920, 1030, 1.5f)]  // Full HD 14" @ 150%
+        [InlineData(1920, 1010, 1.75f)] // Full HD 13" @ 175% (vùng hiển thị nhỏ nhất)
+        [InlineData(2560, 1380, 1.5f)]  // 2K QHD @ 150%
+        [InlineData(2880, 1720, 2.0f)]  // 2.8K OLED @ 200%
+        [InlineData(3840, 2080, 2.5f)]  // 4K UHD @ 250%
+        public void ResponsiveDialogBounds_ShouldAlwaysFitWorkingAreaAndNeverExceedScreen(
+            int workWidth,
+            int workHeight,
+            float dpiScale)
+        {
+            // Kiểm tra hộp thoại lớn nhất (TemplateGalleryForm 900x650 & AgencySettingsForm 840x680)
+            var bounds = ResponsiveLayoutCalculator.ComputeDialogBounds(
+                idealWidth96: 900,
+                idealHeight96: 680,
+                minWidth96: 620,
+                minHeight96: 430,
+                dpiScale: dpiScale,
+                workLeft: 0,
+                workTop: 0,
+                workWidth: workWidth,
+                workHeight: workHeight);
+
+            Assert.True(bounds.Width <= (int)Math.Floor(workWidth * 0.92), $"Width {bounds.Width} exceeded 92% of {workWidth}");
+            Assert.True(bounds.Height <= (int)Math.Floor(workHeight * 0.90), $"Height {bounds.Height} exceeded 90% of {workHeight}");
+            Assert.True(bounds.MinWidth <= bounds.Width);
+            Assert.True(bounds.MinHeight <= bounds.Height);
+            Assert.True(bounds.Left >= 0 && bounds.Left + bounds.Width <= workWidth);
+            Assert.True(bounds.Top >= 0 && bounds.Top + bounds.Height <= workHeight);
+        }
+
+        [Fact]
+        public void ResponsiveTaskPaneWidth_ShouldScaleWithDpiYetRespectSmallScreenCap()
+        {
+            int w1366 = ResponsiveLayoutCalculator.ComputeTaskPaneWidth(420, 340, 1.0f, 1366);
+            Assert.InRange(w1366, 340, 491);
+
+            int w1080At150 = ResponsiveLayoutCalculator.ComputeTaskPaneWidth(420, 340, 1.5f, 1920);
+            Assert.InRange(w1080At150, 510, 691);
+
+            int w4kAt200 = ResponsiveLayoutCalculator.ComputeTaskPaneWidth(420, 340, 2.0f, 3840);
+            Assert.Equal(840, w4kAt200);
+        }
+
+        [Fact]
+        public void ProportionalColumns_ShouldDistributeWidthCleanly()
+        {
+            int[] cols = ResponsiveLayoutCalculator.ComputeProportionalColumnWidths(
+                clientWidth: 600,
+                scrollbarAllowance: 24,
+                weights: new[] { 0.41, 0.41, 0.18 },
+                minWidths: new[] { 90, 90, 54 });
+
+            Assert.Equal(3, cols.Length);
+            Assert.True(cols[0] >= 200);
+            Assert.True(cols[1] >= 200);
+            Assert.True(cols[2] >= 90);
+            Assert.Equal(576, cols[0] + cols[1] + cols[2]);
         }
     }
 }

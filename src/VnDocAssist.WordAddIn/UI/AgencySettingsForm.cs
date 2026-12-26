@@ -87,43 +87,43 @@ namespace VnDocAssist.WordAddIn.UI
 
         private void InitializeUi()
         {
+            float scale = DpiUiHelper.GetEffectiveDpiScale(this);
+            int S(int px) => DpiUiHelper.S(px, scale);
+
             Text = "V-docx - Quản lý Đơn vị & Người ký";
             Font = new Font("Segoe UI", 9F);
-            Size = new Size(800, 675);
-            StartPosition = FormStartPosition.CenterScreen;
-            MinimizeBox = false;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
             BackColor = Color.White;
 
             var tabs = new TabControl { Dock = DockStyle.Fill };
 
             // === TAB 1: CƠ QUAN, ĐƠN VỊ & NGƯỜI KÝ ===
-            var tabAgency = new TabPage("Đơn vị & Người ký") { BackColor = Color.White };
+            var tabAgency = new TabPage("Đơn vị & Người ký")
+            {
+                BackColor = Color.White,
+                AutoScroll = true
+            };
+
             var agencyRoot = new TableLayoutPanel
             {
-                Dock = DockStyle.Fill,
-                RowCount = 5,
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 ColumnCount = 1,
-                Padding = new Padding(10, 8, 10, 6)
+                Padding = DpiUiHelper.ScalePadding(10, 8, 10, 8, scale)
             };
-            agencyRoot.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            agencyRoot.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            agencyRoot.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            agencyRoot.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            agencyRoot.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            agencyRoot.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 
             // Thanh chọn hồ sơ đơn vị + nút Lưu đơn vị rõ ràng
             var profileBar = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                ColumnCount = 5,
+                ColumnCount = 3,
                 AutoSize = true,
-                Padding = new Padding(0, 0, 0, 6)
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Margin = new Padding(0, 0, 0, S(6))
             };
             profileBar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             profileBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            profileBar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            profileBar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             profileBar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
             profileBar.Controls.Add(new Label
@@ -131,33 +131,57 @@ namespace VnDocAssist.WordAddIn.UI
                 Text = "Hồ sơ đơn vị:",
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-                Anchor = AnchorStyles.Left
+                Anchor = AnchorStyles.Left,
+                Margin = new Padding(0, S(4), S(6), S(2))
             }, 0, 0);
 
-            _cboProfiles = new ComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList };
+            _cboProfiles = new ComboBox
+            {
+                Dock = DockStyle.Fill,
+                Anchor = AnchorStyles.Left | AnchorStyles.Right,
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Margin = new Padding(0, S(2), S(6), S(2))
+            };
             _cboProfiles.SelectedIndexChanged += OnSelectedProfileChanged;
             profileBar.Controls.Add(_cboProfiles, 1, 0);
 
-            _btnSaveProfileNow = new Button
+            var profileBtns = new FlowLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = true,
+                Margin = Padding.Empty
+            };
+
+            _btnSaveProfileNow = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Lưu đơn vị",
-                AutoSize = true,
-                Height = 27,
                 BackColor = Color.FromArgb(25, 135, 84),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Margin = new Padding(6, 0, 0, 0)
-            };
+                Margin = new Padding(0, 0, S(4), S(2))
+            }, scale, minWidth96: 84, minHeight96: 27, padH96: 8, padV96: 2);
             _btnSaveProfileNow.Click += OnSaveCurrentProfileClick;
-            profileBar.Controls.Add(_btnSaveProfileNow, 2, 0);
 
-            _btnAddProfile = new Button { Text = "+ Thêm mới", AutoSize = true, Height = 27, Margin = new Padding(4, 0, 0, 0) };
+            _btnAddProfile = DpiUiHelper.StyleButton(new Button
+            {
+                Text = "+ Thêm mới",
+                Margin = new Padding(0, 0, S(4), S(2))
+            }, scale, minWidth96: 82, minHeight96: 27, padH96: 8, padV96: 2);
             _btnAddProfile.Click += OnAddProfile;
-            profileBar.Controls.Add(_btnAddProfile, 3, 0);
 
-            _btnDeleteProfile = new Button { Text = "Xóa", AutoSize = true, Height = 27, Margin = new Padding(4, 0, 0, 0) };
+            _btnDeleteProfile = DpiUiHelper.StyleButton(new Button
+            {
+                Text = "Xóa",
+                Margin = new Padding(0, 0, 0, S(2))
+            }, scale, minWidth96: 50, minHeight96: 27, padH96: 8, padV96: 2);
             _btnDeleteProfile.Click += OnDeleteProfile;
-            profileBar.Controls.Add(_btnDeleteProfile, 4, 0);
+
+            profileBtns.Controls.Add(_btnSaveProfileNow);
+            profileBtns.Controls.Add(_btnAddProfile);
+            profileBtns.Controls.Add(_btnDeleteProfile);
+            profileBar.Controls.Add(profileBtns, 2, 0);
 
             agencyRoot.Controls.Add(profileBar, 0, 0);
 
@@ -167,43 +191,51 @@ namespace VnDocAssist.WordAddIn.UI
                 Text = "1. Thông tin Cơ quan / Đơn vị (hiển thị trên Tiêu đề góc trái & Địa danh góc phải)",
                 Dock = DockStyle.Fill,
                 AutoSize = true,
-                Padding = new Padding(8)
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = DpiUiHelper.ScalePadding(8, 6, 8, 8, scale),
+                Margin = new Padding(0, 0, 0, S(6))
             };
-            var agencyGrid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, AutoSize = true };
-            agencyGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130F));
+            var agencyGrid = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 4,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink
+            };
+            agencyGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             agencyGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
-            agencyGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 115F));
+            agencyGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             agencyGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
 
-            agencyGrid.Controls.Add(new Label { Text = "Tên hồ sơ:", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
-            _txtProfileName = new TextBox { Dock = DockStyle.Fill };
+            agencyGrid.Controls.Add(new Label { Text = "Tên hồ sơ:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, S(4), S(6), S(4)) }, 0, 0);
+            _txtProfileName = new TextBox { Dock = DockStyle.Fill, Margin = new Padding(0, S(2), S(6), S(4)) };
             _txtProfileName.TextChanged += OnAnyEditorFieldChanged;
             agencyGrid.Controls.Add(_txtProfileName, 1, 0);
 
-            agencyGrid.Controls.Add(new Label { Text = "Quy chuẩn:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(8, 0, 0, 0) }, 2, 0);
-            _cboProfileStandard = new ComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList };
+            agencyGrid.Controls.Add(new Label { Text = "Quy chuẩn:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(S(6), S(4), S(6), S(4)) }, 2, 0);
+            _cboProfileStandard = new ComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList, Margin = new Padding(0, S(2), 0, S(4)) };
             _cboProfileStandard.Items.Add("Nghị định 30/2020/NĐ-CP");
             _cboProfileStandard.Items.Add("Hướng dẫn 05-HD/VPTW (Đảng)");
             _cboProfileStandard.SelectedIndexChanged += OnAnyEditorFieldChanged;
             agencyGrid.Controls.Add(_cboProfileStandard, 3, 0);
 
-            agencyGrid.Controls.Add(new Label { Text = "Cơ quan cấp trên:", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
-            _txtParentAgency = new TextBox { Dock = DockStyle.Fill };
+            agencyGrid.Controls.Add(new Label { Text = "Cơ quan cấp trên:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, S(4), S(6), S(4)) }, 0, 1);
+            _txtParentAgency = new TextBox { Dock = DockStyle.Fill, Margin = new Padding(0, S(2), S(6), S(4)) };
             _txtParentAgency.TextChanged += OnAnyEditorFieldChanged;
             agencyGrid.Controls.Add(_txtParentAgency, 1, 1);
 
-            agencyGrid.Controls.Add(new Label { Text = "Ký hiệu đơn vị:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(8, 0, 0, 0) }, 2, 1);
-            _txtAgencyCode = new TextBox { Dock = DockStyle.Fill };
+            agencyGrid.Controls.Add(new Label { Text = "Ký hiệu đơn vị:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(S(6), S(4), S(6), S(4)) }, 2, 1);
+            _txtAgencyCode = new TextBox { Dock = DockStyle.Fill, Margin = new Padding(0, S(2), 0, S(4)) };
             _txtAgencyCode.TextChanged += OnAnyEditorFieldChanged;
             agencyGrid.Controls.Add(_txtAgencyCode, 3, 1);
 
-            agencyGrid.Controls.Add(new Label { Text = "Cơ quan ban hành:", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 2);
-            _txtIssuingAgency = new TextBox { Dock = DockStyle.Fill };
+            agencyGrid.Controls.Add(new Label { Text = "Cơ quan ban hành:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, S(4), S(6), S(2)) }, 0, 2);
+            _txtIssuingAgency = new TextBox { Dock = DockStyle.Fill, Margin = new Padding(0, S(2), S(6), S(2)) };
             _txtIssuingAgency.TextChanged += OnAnyEditorFieldChanged;
             agencyGrid.Controls.Add(_txtIssuingAgency, 1, 2);
 
-            agencyGrid.Controls.Add(new Label { Text = "Địa danh:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(8, 0, 0, 0) }, 2, 2);
-            _txtLocation = new TextBox { Dock = DockStyle.Fill };
+            agencyGrid.Controls.Add(new Label { Text = "Địa danh:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(S(6), S(4), S(6), S(2)) }, 2, 2);
+            _txtLocation = new TextBox { Dock = DockStyle.Fill, Margin = new Padding(0, S(2), 0, S(2)) };
             _txtLocation.TextChanged += OnAnyEditorFieldChanged;
             agencyGrid.Controls.Add(_txtLocation, 3, 2);
 
@@ -216,35 +248,58 @@ namespace VnDocAssist.WordAddIn.UI
                 Text = "2. Thông tin Người ký (chọn sẵn để sửa hoặc thêm mới nhiều người ký)",
                 Dock = DockStyle.Fill,
                 AutoSize = true,
-                Padding = new Padding(8)
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = DpiUiHelper.ScalePadding(8, 6, 8, 8, scale),
+                Margin = new Padding(0, 0, 0, S(6))
             };
-            var signerGrid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, AutoSize = true };
-            signerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130F));
+            var signerGrid = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 4,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink
+            };
+            signerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             signerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
-            signerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 115F));
+            signerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             signerGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
 
-            signerGrid.Controls.Add(new Label { Text = "Người ký đã lưu:", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
-            _cboSavedSigners = new ComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList };
+            signerGrid.Controls.Add(new Label { Text = "Người ký đã lưu:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, S(4), S(6), S(4)) }, 0, 0);
+            _cboSavedSigners = new ComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList, Margin = new Padding(0, S(2), S(6), S(4)) };
             _cboSavedSigners.SelectedIndexChanged += OnSavedSignerPicked;
             signerGrid.Controls.Add(_cboSavedSigners, 1, 0);
 
-            var signerBtns = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, Margin = new Padding(6, 0, 0, 0), WrapContents = false };
-            _btnUpdateSignerPreset = new Button
+            var signerBtns = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Margin = new Padding(S(4), 0, 0, S(4)),
+                WrapContents = true
+            };
+
+            _btnUpdateSignerPreset = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Lưu người ký",
-                AutoSize = true,
-                Height = 25,
                 BackColor = Color.FromArgb(25, 135, 84),
                 ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
-            };
+                FlatStyle = FlatStyle.Flat,
+                Margin = new Padding(0, 0, S(4), S(2))
+            }, scale, minWidth96: 90, minHeight96: 26, padH96: 8, padV96: 2);
             _btnUpdateSignerPreset.Click += OnUpdateOrSaveSignerPreset;
 
-            _btnAddSignerPreset = new Button { Text = "+ Thêm mới", AutoSize = true, Height = 25 };
+            _btnAddSignerPreset = DpiUiHelper.StyleButton(new Button
+            {
+                Text = "+ Thêm mới",
+                Margin = new Padding(0, 0, S(4), S(2))
+            }, scale, minWidth96: 82, minHeight96: 26, padH96: 8, padV96: 2);
             _btnAddSignerPreset.Click += OnAddNewSignerPreset;
 
-            _btnDeleteSignerPreset = new Button { Text = "Xóa", AutoSize = true, Height = 25 };
+            _btnDeleteSignerPreset = DpiUiHelper.StyleButton(new Button
+            {
+                Text = "Xóa",
+                Margin = new Padding(0, 0, 0, S(2))
+            }, scale, minWidth96: 48, minHeight96: 26, padH96: 8, padV96: 2);
             _btnDeleteSignerPreset.Click += OnDeleteSignerPreset;
 
             signerBtns.Controls.Add(_btnUpdateSignerPreset);
@@ -253,18 +308,18 @@ namespace VnDocAssist.WordAddIn.UI
             signerGrid.Controls.Add(signerBtns, 2, 0);
             signerGrid.SetColumnSpan(signerBtns, 2);
 
-            signerGrid.Controls.Add(new Label { Text = "Quyền hạn ký:", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
-            _txtSignerAuthority = new TextBox { Dock = DockStyle.Fill };
+            signerGrid.Controls.Add(new Label { Text = "Quyền hạn ký:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, S(4), S(6), S(4)) }, 0, 1);
+            _txtSignerAuthority = new TextBox { Dock = DockStyle.Fill, Margin = new Padding(0, S(2), S(6), S(4)) };
             _txtSignerAuthority.TextChanged += OnAnyEditorFieldChanged;
             signerGrid.Controls.Add(_txtSignerAuthority, 1, 1);
 
-            signerGrid.Controls.Add(new Label { Text = "Chức vụ ký:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(8, 0, 0, 0) }, 2, 1);
-            _txtSignerTitle = new TextBox { Dock = DockStyle.Fill };
+            signerGrid.Controls.Add(new Label { Text = "Chức vụ ký:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(S(6), S(4), S(6), S(4)) }, 2, 1);
+            _txtSignerTitle = new TextBox { Dock = DockStyle.Fill, Margin = new Padding(0, S(2), 0, S(4)) };
             _txtSignerTitle.TextChanged += OnAnyEditorFieldChanged;
             signerGrid.Controls.Add(_txtSignerTitle, 3, 1);
 
-            signerGrid.Controls.Add(new Label { Text = "Họ tên người ký:", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 2);
-            _txtSignerName = new TextBox { Dock = DockStyle.Fill };
+            signerGrid.Controls.Add(new Label { Text = "Họ tên người ký:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, S(4), S(6), S(2)) }, 0, 2);
+            _txtSignerName = new TextBox { Dock = DockStyle.Fill, Margin = new Padding(0, S(2), S(6), S(2)) };
             _txtSignerName.TextChanged += OnAnyEditorFieldChanged;
             signerGrid.Controls.Add(_txtSignerName, 1, 2);
 
@@ -274,13 +329,13 @@ namespace VnDocAssist.WordAddIn.UI
             // Dòng trạng thái lưu trực quan
             _lblStatus = new Label
             {
-                Dock = DockStyle.Fill,
                 AutoSize = true,
-                Padding = new Padding(2, 4, 2, 2),
+                Padding = DpiUiHelper.ScalePadding(2, 4, 2, 4, scale),
                 ForeColor = Color.FromArgb(25, 135, 84),
                 Font = new Font("Segoe UI", 8.8F, FontStyle.Bold),
                 Text = "✓ Dữ liệu đã đồng bộ. Sau khi chỉnh sửa, bấm 'Lưu đơn vị' hoặc 'Lưu thông tin & Áp dụng'."
             };
+            DpiUiHelper.BindWrappingWidth(_lblStatus, tabAgency, S(44));
             agencyRoot.Controls.Add(_lblStatus, 0, 3);
 
             // Khung xem trước trực tiếp (Live Preview)
@@ -288,13 +343,17 @@ namespace VnDocAssist.WordAddIn.UI
             {
                 Text = "Xem trước Tiêu đề Đầu trang & Khung Chữ ký sẽ áp dụng",
                 Dock = DockStyle.Fill,
-                Padding = new Padding(6)
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = DpiUiHelper.ScalePadding(6, 6, 6, 8, scale),
+                Margin = Padding.Empty
             };
             _rtbPreview = new RichTextBox
             {
-                Dock = DockStyle.Fill,
+                Dock = DockStyle.Top,
+                Height = S(130),
                 ReadOnly = true,
-                Font = new Font("Consolas", 9.5F),
+                Font = new Font("Consolas", 9.2F),
                 BackColor = Color.FromArgb(250, 250, 248),
                 BorderStyle = BorderStyle.FixedSingle
             };
@@ -304,42 +363,47 @@ namespace VnDocAssist.WordAddIn.UI
             tabAgency.Controls.Add(agencyRoot);
 
             // === TAB 2: THỂ THỨC & TỪ ĐIỂN RIÊNG ===
-            var tabProof = new TabPage("Thể thức & Từ điển cá nhân") { BackColor = Color.White };
-            var proofGrid = new TableLayoutPanel
+            var tabProof = new TabPage("Thể thức & Từ điển cá nhân")
             {
-                Dock = DockStyle.Fill,
-                ColumnCount = 2,
-                Padding = new Padding(14),
+                BackColor = Color.White,
                 AutoScroll = true
             };
-            proofGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 230F));
+            var proofGrid = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 2,
+                Padding = DpiUiHelper.ScalePadding(14, 12, 14, 12, scale)
+            };
+            proofGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             proofGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 
-            proofGrid.Controls.Add(new Label { Text = "Quy tắc dấu thanh (oà/òa):", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
-            _cboToneStyle = new ComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList };
+            proofGrid.Controls.Add(new Label { Text = "Quy tắc dấu thanh (oà/òa):", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, S(4), S(10), S(6)) }, 0, 0);
+            _cboToneStyle = new ComboBox { Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList, Margin = new Padding(0, S(2), 0, S(6)) };
             _cboToneStyle.Items.Add("Chỉ kiểm tra thống nhất trong văn bản");
             _cboToneStyle.Items.Add("Bắt buộc kiểu mới (hoà, uý, thuỷ)");
             _cboToneStyle.Items.Add("Bắt buộc kiểu cũ (hòa, úy, thủy)");
             proofGrid.Controls.Add(_cboToneStyle, 1, 0);
 
-            proofGrid.Controls.Add(new Label { Text = "Chế độ in mặc định:", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1);
-            _chkDefaultDuplex = new CheckBox { Text = "Bật in 2 mặt đối xứng (Mirror Margins cho 05-HD/VPTW)", AutoSize = true };
+            proofGrid.Controls.Add(new Label { Text = "Chế độ in mặc định:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, S(4), S(10), S(6)) }, 0, 1);
+            _chkDefaultDuplex = new CheckBox { Text = "Bật in 2 mặt đối xứng (Mirror Margins cho 05-HD/VPTW)", AutoSize = true, Margin = new Padding(0, S(2), 0, S(6)) };
             proofGrid.Controls.Add(_chkDefaultDuplex, 1, 1);
 
-            proofGrid.Controls.Add(new Label { Text = "Cỡ chữ nội dung NĐ 30 (13-14pt):", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 2);
-            _numNd30Size = new NumericUpDown { Minimum = 13, Maximum = 14, DecimalPlaces = 1, Increment = 0.5M, Width = 80 };
+            proofGrid.Controls.Add(new Label { Text = "Cỡ chữ nội dung NĐ 30 (13-14pt):", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, S(4), S(10), S(6)) }, 0, 2);
+            _numNd30Size = new NumericUpDown { Minimum = 13, Maximum = 14, DecimalPlaces = 1, Increment = 0.5M, Width = S(85), Margin = new Padding(0, S(2), 0, S(6)) };
             proofGrid.Controls.Add(_numNd30Size, 1, 2);
 
-            proofGrid.Controls.Add(new Label { Text = "Cỡ chữ nội dung 05-HD (14-15pt):", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 3);
-            _numHd05Size = new NumericUpDown { Minimum = 14, Maximum = 15, DecimalPlaces = 1, Increment = 0.5M, Width = 80 };
+            proofGrid.Controls.Add(new Label { Text = "Cỡ chữ nội dung 05-HD (14-15pt):", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, S(4), S(10), S(6)) }, 0, 3);
+            _numHd05Size = new NumericUpDown { Minimum = 14, Maximum = 15, DecimalPlaces = 1, Increment = 0.5M, Width = S(85), Margin = new Padding(0, S(2), 0, S(6)) };
             proofGrid.Controls.Add(_numHd05Size, 1, 3);
 
-            proofGrid.Controls.Add(new Label { Text = "Giãn dòng Exactly 05-HD (18-22pt):", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 4);
-            _numHd05LineSpacing = new NumericUpDown { Minimum = 18, Maximum = 22, DecimalPlaces = 1, Increment = 0.5M, Width = 80 };
+            proofGrid.Controls.Add(new Label { Text = "Giãn dòng Exactly 05-HD (18-22pt):", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, S(4), S(10), S(6)) }, 0, 4);
+            _numHd05LineSpacing = new NumericUpDown { Minimum = 18, Maximum = 22, DecimalPlaces = 1, Increment = 0.5M, Width = S(85), Margin = new Padding(0, S(2), 0, S(6)) };
             proofGrid.Controls.Add(_numHd05LineSpacing, 1, 4);
 
-            proofGrid.Controls.Add(new Label { Text = "Từ điển cá nhân (mỗi dòng 1 từ):", AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Left, Padding = new Padding(0, 6, 0, 0) }, 0, 5);
-            _txtCustomDict = new TextBox { Dock = DockStyle.Fill, Multiline = true, Height = 210, ScrollBars = ScrollBars.Vertical };
+            proofGrid.Controls.Add(new Label { Text = "Từ điển cá nhân (mỗi dòng 1 từ):", AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Left, Padding = new Padding(0, S(6), S(10), 0) }, 0, 5);
+            _txtCustomDict = new TextBox { Dock = DockStyle.Fill, Multiline = true, Height = S(200), ScrollBars = ScrollBars.Vertical, Margin = new Padding(0, S(2), 0, 0) };
             proofGrid.Controls.Add(_txtCustomDict, 1, 5);
 
             tabProof.Controls.Add(proofGrid);
@@ -347,59 +411,111 @@ namespace VnDocAssist.WordAddIn.UI
             tabs.TabPages.Add(tabAgency);
             tabs.TabPages.Add(tabProof);
 
-            // Khu vực footer: checkbox cập nhật ngay tài liệu đang mở + nút Lưu thông tin & Áp dụng
-            var footerContainer = new Panel { Dock = DockStyle.Bottom, Height = 82, Padding = new Padding(10, 4, 10, 8), BackColor = Color.FromArgb(248, 249, 250) };
+            // Khu vực footer cố định ở đáy (AutoSize — luôn thấy nút Lưu trên mọi màn hình)
+            var footerContainer = new TableLayoutPanel
+            {
+                Dock = DockStyle.Bottom,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1,
+                Padding = DpiUiHelper.ScalePadding(12, 6, 12, 8, scale),
+                BackColor = Color.FromArgb(248, 249, 250)
+            };
+            footerContainer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 
             _chkUpdateOpenDoc = new CheckBox
             {
-                Dock = DockStyle.Top,
-                Height = 26,
+                AutoSize = true,
                 Enabled = _hasOpenDocument,
                 Checked = _hasOpenDocument && _hasHeaderOrSigInDoc,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 ForeColor = _hasOpenDocument ? Color.FromArgb(13, 71, 161) : Color.Gray,
+                Margin = new Padding(0, 0, 0, S(6)),
                 Text = _hasHeaderOrSigInDoc
                     ? "Cập nhật ngay Tiêu đề (Cơ quan/Quốc hiệu/Địa danh) & Khung Chữ ký của văn bản đang mở"
                     : "Cập nhật Tiêu đề & Khung Chữ ký nếu văn bản đang mở có sẵn bảng Quốc hiệu/Chữ ký"
             };
+            DpiUiHelper.BindWrappingWidth(_chkUpdateOpenDoc, footerContainer, S(34));
 
-            var btnRow = new Panel { Dock = DockStyle.Bottom, Height = 40 };
+            var btnRow = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 2,
+                Margin = Padding.Empty
+            };
+            btnRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
+            btnRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
 
-            var leftBtns = new FlowLayoutPanel { Dock = DockStyle.Left, AutoSize = true, FlowDirection = FlowDirection.LeftToRight };
-            var btnImport = new Button { Text = "Nhập (.json)", AutoSize = true, Height = 32 };
+            var leftBtns = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = true,
+                Margin = Padding.Empty
+            };
+            var btnImport = DpiUiHelper.StyleButton(new Button
+            {
+                Text = "Nhập (.json)",
+                Margin = new Padding(0, S(2), S(6), S(2))
+            }, scale, minWidth96: 96, minHeight96: 32);
             btnImport.Click += OnImportJson;
-            var btnExport = new Button { Text = "Xuất (.json)", AutoSize = true, Height = 32 };
+
+            var btnExport = DpiUiHelper.StyleButton(new Button
+            {
+                Text = "Xuất (.json)",
+                Margin = new Padding(0, S(2), S(6), S(2))
+            }, scale, minWidth96: 96, minHeight96: 32);
             btnExport.Click += OnExportJson;
+
             leftBtns.Controls.Add(btnImport);
             leftBtns.Controls.Add(btnExport);
 
-            var rightBtns = new FlowLayoutPanel { Dock = DockStyle.Right, AutoSize = true, FlowDirection = FlowDirection.RightToLeft };
-            var btnCancel = new Button { Text = "Đóng", Width = 86, Height = 32, DialogResult = DialogResult.Cancel };
-            var btnSave = new Button
+            var rightBtns = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.RightToLeft,
+                WrapContents = true,
+                Margin = Padding.Empty
+            };
+            var btnCancel = DpiUiHelper.StyleButton(new Button
+            {
+                Text = "Đóng",
+                DialogResult = DialogResult.Cancel,
+                Margin = new Padding(S(6), S(2), 0, S(2))
+            }, scale, minWidth96: 84, minHeight96: 32);
+
+            var btnSave = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Lưu thông tin & Áp dụng",
-                Width = 185,
-                Height = 32,
                 BackColor = Color.FromArgb(13, 110, 253),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold)
-            };
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Margin = new Padding(S(6), S(2), 0, S(2))
+            }, scale, minWidth96: 185, minHeight96: 32);
             btnSave.Click += OnSaveAllAndApplyClicked;
 
             rightBtns.Controls.Add(btnCancel);
             rightBtns.Controls.Add(btnSave);
 
-            btnRow.Controls.Add(leftBtns);
-            btnRow.Controls.Add(rightBtns);
+            btnRow.Controls.Add(leftBtns, 0, 0);
+            btnRow.Controls.Add(rightBtns, 1, 0);
 
-            footerContainer.Controls.Add(_chkUpdateOpenDoc);
-            footerContainer.Controls.Add(btnRow);
+            footerContainer.Controls.Add(_chkUpdateOpenDoc, 0, 0);
+            footerContainer.Controls.Add(btnRow, 0, 1);
 
             Controls.Add(tabs);
             Controls.Add(footerContainer);
             AcceptButton = btnSave;
             CancelButton = btnCancel;
+
+            DpiUiHelper.ApplyResponsiveDialog(this, idealWidth96: 840, idealHeight96: 680, minWidth96: 560, minHeight96: 420, dpiScale: scale);
         }
 
         private void BindAllControls()

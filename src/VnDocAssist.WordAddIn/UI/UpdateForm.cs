@@ -56,23 +56,24 @@ namespace VnDocAssist.WordAddIn.UI
 
         private void InitializeUi()
         {
+            float scale = DpiUiHelper.GetEffectiveDpiScale(this);
+            int S(int px) => DpiUiHelper.S(px, scale);
+
             Text = $"{AppMetadata.AppName} - Kiểm tra & Cập nhật phiên bản mới";
-            ClientSize = new Size(585, 445);
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            StartPosition = FormStartPosition.CenterParent;
-            MaximizeBox = false;
-            MinimizeBox = false;
             Font = new Font("Segoe UI", 9.2F);
             BackColor = Color.White;
 
-            // Header
-            var headerPanel = new Panel
+            // Header (AutoSize + tự xuống dòng)
+            var headerPanel = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 68,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1,
                 BackColor = Color.FromArgb(13, 71, 161),
-                Padding = new Padding(16, 10, 16, 8)
+                Padding = DpiUiHelper.ScalePadding(16, 10, 16, 10, scale)
             };
+            headerPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 
             var lblTitle = new Label
             {
@@ -80,7 +81,7 @@ namespace VnDocAssist.WordAddIn.UI
                 Font = new Font("Segoe UI", 13.5F, FontStyle.Bold),
                 ForeColor = Color.White,
                 AutoSize = true,
-                Location = new Point(16, 10)
+                Margin = new Padding(0, 0, 0, S(3))
             };
 
             var lblCurrentVer = new Label
@@ -89,18 +90,26 @@ namespace VnDocAssist.WordAddIn.UI
                 Font = new Font("Segoe UI", 8.6F),
                 ForeColor = Color.FromArgb(220, 235, 255),
                 AutoSize = true,
-                Location = new Point(16, 40)
+                Margin = Padding.Empty
             };
 
-            headerPanel.Controls.Add(lblTitle);
-            headerPanel.Controls.Add(lblCurrentVer);
+            headerPanel.Controls.Add(lblTitle, 0, 0);
+            headerPanel.Controls.Add(lblCurrentVer, 0, 1);
+            DpiUiHelper.BindWrappingWidth(lblCurrentVer, headerPanel, S(36));
 
-            // Body
-            var bodyPanel = new Panel
+            // Body (TableLayoutPanel fill, phần kết quả co giãn theo chiều cao cửa sổ)
+            var bodyPanel = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                Padding = new Padding(16, 12, 16, 8)
+                ColumnCount = 1,
+                RowCount = 4,
+                Padding = DpiUiHelper.ScalePadding(16, 12, 16, 8, scale)
             };
+            bodyPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            bodyPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            bodyPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            bodyPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            bodyPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             var lblSource = new Label
             {
@@ -108,139 +117,193 @@ namespace VnDocAssist.WordAddIn.UI
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(30, 41, 59),
-                Location = new Point(16, 12)
+                Margin = new Padding(0, 0, 0, S(4))
             };
+            DpiUiHelper.BindWrappingWidth(lblSource, bodyPanel, S(36));
+            bodyPanel.Controls.Add(lblSource, 0, 0);
+
+            var sourceRow = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 3,
+                Margin = new Padding(0, 0, 0, S(6))
+            };
+            sourceRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            sourceRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            sourceRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
             _txtUpdateSource = new TextBox
             {
-                Location = new Point(16, 35),
-                Size = new Size(348, 25)
+                Dock = DockStyle.Fill,
+                Anchor = AnchorStyles.Left | AnchorStyles.Right,
+                Margin = new Padding(0, S(3), S(6), S(2))
             };
 
-            _btnBrowseFolder = new Button
+            _btnBrowseFolder = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Thư mục...",
-                Location = new Point(370, 34),
-                Size = new Size(88, 27)
-            };
+                Margin = new Padding(0, 0, S(6), 0)
+            }, scale, minWidth96: 86, minHeight96: 28, padH96: 8, padV96: 2);
             _btnBrowseFolder.Click += OnBrowseFolderClicked;
 
-            _btnCheckNow = new Button
+            _btnCheckNow = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Kiểm tra ngay",
-                Location = new Point(464, 34),
-                Size = new Size(104, 27),
                 BackColor = Color.FromArgb(13, 110, 253),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold)
-            };
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Margin = Padding.Empty
+            }, scale, minWidth96: 108, minHeight96: 28, padH96: 10, padV96: 2);
             _btnCheckNow.Click += OnCheckNowClicked;
+
+            sourceRow.Controls.Add(_txtUpdateSource, 0, 0);
+            sourceRow.Controls.Add(_btnBrowseFolder, 1, 0);
+            sourceRow.Controls.Add(_btnCheckNow, 2, 0);
+            bodyPanel.Controls.Add(sourceRow, 0, 1);
 
             _chkAutoCheck = new CheckBox
             {
                 Text = "Tự động kiểm tra phiên bản mới khi mở Microsoft Word (chạy nền, không làm chậm Word)",
                 AutoSize = true,
-                Location = new Point(16, 68),
-                ForeColor = Color.FromArgb(55, 65, 81)
+                ForeColor = Color.FromArgb(55, 65, 81),
+                Margin = new Padding(0, 0, 0, S(8))
             };
             _chkAutoCheck.CheckedChanged += (s, e) => SaveSourceSettings();
+            DpiUiHelper.BindWrappingWidth(_chkAutoCheck, bodyPanel, S(36));
+            bodyPanel.Controls.Add(_chkAutoCheck, 0, 2);
 
             var grpResult = new GroupBox
             {
                 Text = "Kết quả kiểm tra & Nội dung phiên bản mới",
-                Location = new Point(16, 98),
-                Size = new Size(552, 212)
+                Dock = DockStyle.Fill,
+                Padding = DpiUiHelper.ScalePadding(10, 6, 10, 8, scale),
+                Margin = Padding.Empty
             };
+
+            var resultGrid = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 3
+            };
+            resultGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            resultGrid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            resultGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            resultGrid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
             _lblStatus = new Label
             {
                 Text = "Nhập link/thư mục rồi bấm \"Kiểm tra ngay\", hoặc bấm \"Chọn file Setup.exe...\" để cập nhật trực tiếp từ máy.",
-                AutoSize = false,
-                Location = new Point(12, 22),
-                Size = new Size(528, 36),
+                AutoSize = true,
                 Font = new Font("Segoe UI", 9.2F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(55, 65, 81)
+                ForeColor = Color.FromArgb(55, 65, 81),
+                Margin = new Padding(0, 0, 0, S(6))
             };
+            DpiUiHelper.BindWrappingWidth(_lblStatus, grpResult, S(34));
 
             _txtReleaseNotes = new TextBox
             {
-                Location = new Point(12, 62),
-                Size = new Size(528, 110),
+                Dock = DockStyle.Fill,
                 Multiline = true,
                 ReadOnly = true,
                 ScrollBars = ScrollBars.Vertical,
                 BackColor = Color.FromArgb(248, 250, 252),
-                Text = "Mẹo nhanh:\r\n• Nếu bạn đã tải sẵn bộ cài V-docx_Setup.exe phiên bản mới về máy hoặc USB, bấm nút \"Chọn file Setup.exe...\" ở góc dưới bên trái để cập nhật ngay.\r\n• Nếu cơ quan có thư mục dùng chung (LAN) hoặc link update.json, lưu đường dẫn ở trên để lần sau chỉ cần 1 bấm kiểm tra."
+                Text = "Mẹo nhanh:\r\n• Nếu bạn đã tải sẵn bộ cài V-docx_Setup.exe phiên bản mới về máy hoặc USB, bấm nút \"Chọn file Setup.exe...\" ở góc dưới bên trái để cập nhật ngay.\r\n• Nếu cơ quan có thư mục dùng chung (LAN) hoặc link update.json, lưu đường dẫn ở trên để lần sau chỉ cần 1 bấm kiểm tra.",
+                Margin = new Padding(0, 0, 0, S(6))
             };
 
             _progressBar = new ProgressBar
             {
-                Location = new Point(12, 180),
-                Size = new Size(528, 18),
+                Dock = DockStyle.Fill,
+                Height = S(18),
                 Minimum = 0,
                 Maximum = 100,
                 Value = 0,
-                Visible = false
+                Visible = false,
+                Margin = Padding.Empty
             };
 
-            grpResult.Controls.Add(_lblStatus);
-            grpResult.Controls.Add(_txtReleaseNotes);
-            grpResult.Controls.Add(_progressBar);
+            resultGrid.Controls.Add(_lblStatus, 0, 0);
+            resultGrid.Controls.Add(_txtReleaseNotes, 0, 1);
+            resultGrid.Controls.Add(_progressBar, 0, 2);
+            grpResult.Controls.Add(resultGrid);
+            bodyPanel.Controls.Add(grpResult, 0, 3);
 
-            bodyPanel.Controls.Add(lblSource);
-            bodyPanel.Controls.Add(_txtUpdateSource);
-            bodyPanel.Controls.Add(_btnBrowseFolder);
-            bodyPanel.Controls.Add(_btnCheckNow);
-            bodyPanel.Controls.Add(_chkAutoCheck);
-            bodyPanel.Controls.Add(grpResult);
-
-            // Footer
-            var footerPanel = new Panel
+            // Footer cố định dưới đáy, tự xuống dòng khi màn hình rất hẹp
+            var footerPanel = new TableLayoutPanel
             {
                 Dock = DockStyle.Bottom,
-                Height = 56,
-                Padding = new Padding(16, 8, 16, 12),
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 2,
+                Padding = DpiUiHelper.ScalePadding(14, 8, 14, 10, scale),
                 BackColor = Color.FromArgb(248, 249, 250)
             };
+            footerPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
+            footerPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
 
-            _btnSelectExe = new Button
+            var leftFooter = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = true,
+                Margin = Padding.Empty
+            };
+
+            _btnSelectExe = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Chọn file Setup.exe...",
-                Location = new Point(16, 12),
-                Size = new Size(156, 32)
-            };
+                Margin = new Padding(0, S(2), S(6), S(2))
+            }, scale, minWidth96: 150, minHeight96: 32);
             _btnSelectExe.Click += OnSelectExeClicked;
+            leftFooter.Controls.Add(_btnSelectExe);
 
-            _btnInstallUpdate = new Button
+            var rightFooter = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.RightToLeft,
+                WrapContents = true,
+                Margin = Padding.Empty
+            };
+
+            var btnClose = DpiUiHelper.StyleButton(new Button
+            {
+                Text = "Đóng",
+                DialogResult = DialogResult.Cancel,
+                Margin = new Padding(S(6), S(2), 0, S(2))
+            }, scale, minWidth96: 84, minHeight96: 32);
+
+            _btnInstallUpdate = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Tải & Cập nhật ngay",
-                Location = new Point(312, 12),
-                Size = new Size(162, 32),
                 BackColor = Color.FromArgb(25, 135, 84),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 9.2F, FontStyle.Bold),
-                Enabled = false
-            };
+                Enabled = false,
+                Margin = new Padding(S(6), S(2), 0, S(2))
+            }, scale, minWidth96: 158, minHeight96: 32);
             _btnInstallUpdate.Click += OnInstallUpdateClicked;
 
-            var btnClose = new Button
-            {
-                Text = "Đóng",
-                Location = new Point(482, 12),
-                Size = new Size(86, 32),
-                DialogResult = DialogResult.Cancel
-            };
+            rightFooter.Controls.Add(btnClose);
+            rightFooter.Controls.Add(_btnInstallUpdate);
 
-            footerPanel.Controls.Add(_btnSelectExe);
-            footerPanel.Controls.Add(_btnInstallUpdate);
-            footerPanel.Controls.Add(btnClose);
+            footerPanel.Controls.Add(leftFooter, 0, 0);
+            footerPanel.Controls.Add(rightFooter, 1, 0);
 
             Controls.Add(bodyPanel);
             Controls.Add(footerPanel);
             Controls.Add(headerPanel);
             CancelButton = btnClose;
+
+            DpiUiHelper.ApplyResponsiveDialog(this, idealWidth96: 640, idealHeight96: 480, minWidth96: 480, minHeight96: 360, dpiScale: scale);
         }
 
         private void LoadSavedSource()

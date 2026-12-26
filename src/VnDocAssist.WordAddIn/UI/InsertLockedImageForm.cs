@@ -32,209 +32,275 @@ namespace VnDocAssist.WordAddIn.UI
 
         private void InitializeUi()
         {
+            float scale = DpiUiHelper.GetEffectiveDpiScale(this);
+            int S(int px) => DpiUiHelper.S(px, scale);
+
             Text = "V-docx - Chèn hình ảnh cố định (không nhảy văn bản)";
-            ClientSize = new Size(560, 495);
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            StartPosition = FormStartPosition.CenterParent;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            Font = new Font("Segoe UI", 9.5F);
+            Font = new Font("Segoe UI", 9.2F);
             BackColor = Color.White;
+
+            var bannerPanel = new Panel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                BackColor = Color.FromArgb(236, 244, 255),
+                Padding = DpiUiHelper.ScalePadding(14, 10, 14, 10, scale)
+            };
 
             var lblBanner = new Label
             {
-                Dock = DockStyle.Top,
-                Height = 56,
-                BackColor = Color.FromArgb(236, 244, 255),
+                AutoSize = true,
                 ForeColor = Color.FromArgb(16, 56, 120),
-                Padding = new Padding(14, 8, 14, 8),
                 Text = "Hình ảnh được nhúng trực tiếp vào file Word, khóa cố định trong khung không viền, tự đặt giãn dòng Single (không bị cắt đầu ảnh ở chuẩn 05-HD/VPTW) và không làm chữ nhảy lung tung."
             };
+            bannerPanel.Controls.Add(lblBanner);
+            DpiUiHelper.BindWrappingWidth(lblBanner, bannerPanel, S(34));
 
-            var contentPanel = new Panel
+            var contentScroll = new Panel
             {
                 Dock = DockStyle.Fill,
-                Padding = new Padding(14, 10, 14, 6)
+                AutoScroll = true,
+                Padding = DpiUiHelper.ScalePadding(12, 10, 12, 8, scale)
             };
+
+            var contentLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1
+            };
+            contentLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 
             // 1. Chọn tệp ảnh
             var grpFiles = new GroupBox
             {
                 Text = "1. Chọn hình ảnh cần chèn (có thể chọn nhiều ảnh cùng lúc)",
-                Location = new Point(14, 8),
-                Size = new Size(532, 150)
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = DpiUiHelper.ScalePadding(10, 6, 10, 8, scale),
+                Margin = new Padding(0, 0, 0, S(8))
             };
 
-            var btnBrowse = new Button
+            var filesGrid = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1
+            };
+            filesGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+
+            var fileBtns = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = true,
+                Margin = new Padding(0, 0, 0, S(6))
+            };
+
+            var btnBrowse = DpiUiHelper.StyleButton(new Button
             {
                 Text = "+ Chọn ảnh từ máy tính...",
-                Location = new Point(12, 24),
-                Size = new Size(195, 30),
                 BackColor = Color.FromArgb(13, 110, 253),
                 ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
-            };
+                FlatStyle = FlatStyle.Flat,
+                Margin = new Padding(0, 0, S(6), S(4))
+            }, scale, minWidth96: 185, minHeight96: 30);
             btnBrowse.Click += OnBrowseClick;
 
-            var btnRemove = new Button
+            var btnRemove = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Xóa ảnh chọn",
-                Location = new Point(216, 24),
-                Size = new Size(105, 30)
-            };
+                Margin = new Padding(0, 0, S(6), S(4))
+            }, scale, minWidth96: 100, minHeight96: 30);
             btnRemove.Click += OnRemoveSelectedClick;
 
-            var btnClear = new Button
+            var btnClear = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Xóa tất cả",
-                Location = new Point(328, 24),
-                Size = new Size(90, 30)
-            };
+                Margin = new Padding(0, 0, 0, S(4))
+            }, scale, minWidth96: 88, minHeight96: 30);
             btnClear.Click += (s, e) =>
             {
                 _selectedPaths.Clear();
                 RefreshFileList();
             };
 
+            fileBtns.Controls.Add(btnBrowse);
+            fileBtns.Controls.Add(btnRemove);
+            fileBtns.Controls.Add(btnClear);
+
             _lstFiles = new ListBox
             {
-                Location = new Point(12, 62),
-                Size = new Size(508, 76),
-                HorizontalScrollbar = true
+                Dock = DockStyle.Fill,
+                Height = S(86),
+                HorizontalScrollbar = true,
+                IntegralHeight = false,
+                ItemHeight = DpiUiHelper.ComputeListItemHeight(Font, scale, 4)
             };
 
-            grpFiles.Controls.Add(btnBrowse);
-            grpFiles.Controls.Add(btnRemove);
-            grpFiles.Controls.Add(btnClear);
-            grpFiles.Controls.Add(_lstFiles);
+            filesGrid.Controls.Add(fileBtns, 0, 0);
+            filesGrid.Controls.Add(_lstFiles, 0, 1);
+            grpFiles.Controls.Add(filesGrid);
 
             // 2. Bố cục & Kích thước
             var grpLayout = new GroupBox
             {
                 Text = "2. Bố cục cố định & Chú thích",
-                Location = new Point(14, 166),
-                Size = new Size(532, 148)
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = DpiUiHelper.ScalePadding(10, 6, 10, 8, scale),
+                Margin = new Padding(0, 0, 0, S(8))
             };
+
+            var layoutGrid = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 2
+            };
+            layoutGrid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            layoutGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 
             _rbOneCol = new RadioButton
             {
                 Text = "1 ảnh / hàng (căn giữa khổ lớn, giữ nguyên thứ tự)",
-                Location = new Point(14, 24),
                 AutoSize = true,
-                Checked = true
+                Checked = true,
+                Margin = new Padding(0, S(2), 0, S(4))
             };
+            layoutGrid.Controls.Add(_rbOneCol, 0, 0);
+            layoutGrid.SetColumnSpan(_rbOneCol, 2);
 
             _rbTwoCol = new RadioButton
             {
                 Text = "2 ảnh / hàng (lưới 2 cột cân đối, không bị xô lệch khi gõ thêm chữ)",
-                Location = new Point(14, 48),
-                AutoSize = true
+                AutoSize = true,
+                Margin = new Padding(0, 0, 0, S(6))
             };
+            layoutGrid.Controls.Add(_rbTwoCol, 0, 1);
+            layoutGrid.SetColumnSpan(_rbTwoCol, 2);
 
             var lblWidth = new Label
             {
                 Text = "Độ rộng ảnh:",
-                Location = new Point(14, 80),
-                AutoSize = true
+                AutoSize = true,
+                Anchor = AnchorStyles.Left,
+                Margin = new Padding(0, S(4), S(8), S(6))
             };
+            layoutGrid.Controls.Add(lblWidth, 0, 2);
 
             _cboWidth = new ComboBox
             {
-                Location = new Point(108, 76),
-                Width = 220,
-                DropDownStyle = ComboBoxStyle.DropDownList
+                Dock = DockStyle.Fill,
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Margin = new Padding(0, S(2), 0, S(6))
             };
             _cboWidth.Items.Add("60% chiều rộng vùng in");
             _cboWidth.Items.Add("75% chiều rộng vùng in");
             _cboWidth.Items.Add("85% chiều rộng vùng in (Khuyên dùng)");
             _cboWidth.Items.Add("100% vừa khít khổ in / ô bảng");
             _cboWidth.SelectedIndex = 2;
+            layoutGrid.Controls.Add(_cboWidth, 1, 2);
 
             _chkCaption = new CheckBox
             {
                 Text = "Thêm chú thích dưới ảnh (khóa dính cùng ảnh):",
-                Location = new Point(14, 112),
                 AutoSize = true,
-                Checked = true
+                Anchor = AnchorStyles.Left,
+                Checked = true,
+                Margin = new Padding(0, S(4), S(8), S(2))
             };
             _chkCaption.CheckedChanged += (s, e) => _txtCaption.Enabled = _chkCaption.Checked;
+            layoutGrid.Controls.Add(_chkCaption, 0, 3);
 
             _txtCaption = new TextBox
             {
-                Location = new Point(316, 110),
-                Width = 202,
-                Text = "Ảnh minh họa"
+                Dock = DockStyle.Fill,
+                Text = "Ảnh minh họa",
+                Margin = new Padding(0, S(2), 0, S(2))
             };
+            layoutGrid.Controls.Add(_txtCaption, 1, 3);
 
-            grpLayout.Controls.Add(_rbOneCol);
-            grpLayout.Controls.Add(_rbTwoCol);
-            grpLayout.Controls.Add(lblWidth);
-            grpLayout.Controls.Add(_cboWidth);
-            grpLayout.Controls.Add(_chkCaption);
-            grpLayout.Controls.Add(_txtCaption);
+            DpiUiHelper.BindWrappingWidth(_rbOneCol, grpLayout, S(34));
+            DpiUiHelper.BindWrappingWidth(_rbTwoCol, grpLayout, S(34));
+            grpLayout.Controls.Add(layoutGrid);
 
             // 3. Công cụ sửa nhanh ảnh cũ đang bị nhảy
             var grpFixExisting = new GroupBox
             {
                 Text = "Hoặc xử lý nhanh ảnh đã chèn sẵn trong văn bản",
-                Location = new Point(14, 322),
-                Size = new Size(532, 66)
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = DpiUiHelper.ScalePadding(10, 6, 10, 8, scale),
+                Margin = Padding.Empty
             };
 
-            var btnLockExisting = new Button
+            var btnLockExisting = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Cố định toàn bộ ảnh đang có trong văn bản (hết nhảy chữ & hết bị cắt ảnh)",
-                Location = new Point(12, 24),
-                Size = new Size(508, 32),
+                Dock = DockStyle.Top,
                 BackColor = Color.FromArgb(240, 248, 240),
                 ForeColor = Color.FromArgb(20, 95, 45),
                 FlatStyle = FlatStyle.Flat
-            };
+            }, scale, minWidth96: 220, minHeight96: 34);
             btnLockExisting.Click += OnLockExistingClick;
             grpFixExisting.Controls.Add(btnLockExisting);
 
-            contentPanel.Controls.Add(grpFiles);
-            contentPanel.Controls.Add(grpLayout);
-            contentPanel.Controls.Add(grpFixExisting);
+            contentLayout.Controls.Add(grpFiles, 0, 0);
+            contentLayout.Controls.Add(grpLayout, 0, 1);
+            contentLayout.Controls.Add(grpFixExisting, 0, 2);
+            contentScroll.Controls.Add(contentLayout);
 
-            // Footer buttons
+            // Footer buttons cố định dưới đáy
             var footerPanel = new FlowLayoutPanel
             {
                 Dock = DockStyle.Bottom,
-                Height = 46,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 FlowDirection = FlowDirection.RightToLeft,
-                Padding = new Padding(12, 6, 14, 8)
+                WrapContents = true,
+                BackColor = Color.FromArgb(248, 249, 250),
+                Padding = DpiUiHelper.ScalePadding(12, 8, 14, 8, scale)
             };
 
-            var btnCancel = new Button
+            var btnCancel = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Hủy",
-                Width = 90,
-                Height = 32,
-                DialogResult = DialogResult.Cancel
-            };
+                DialogResult = DialogResult.Cancel,
+                Margin = new Padding(S(6), 0, 0, 0)
+            }, scale, minWidth96: 88, minHeight96: 32);
 
-            _btnInsert = new Button
+            _btnInsert = DpiUiHelper.StyleButton(new Button
             {
                 Text = "Chèn ảnh cố định",
-                Width = 150,
-                Height = 32,
                 BackColor = Color.FromArgb(13, 110, 253),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Enabled = false
-            };
+                Enabled = false,
+                Margin = new Padding(0, 0, S(6), 0)
+            }, scale, minWidth96: 150, minHeight96: 32);
             _btnInsert.Click += OnInsertClick;
 
             footerPanel.Controls.Add(btnCancel);
             footerPanel.Controls.Add(_btnInsert);
 
-            Controls.Add(contentPanel);
+            Controls.Add(contentScroll);
             Controls.Add(footerPanel);
-            Controls.Add(lblBanner);
+            Controls.Add(bannerPanel);
 
             AcceptButton = _btnInsert;
             CancelButton = btnCancel;
+
+            DpiUiHelper.ApplyResponsiveDialog(this, idealWidth96: 600, idealHeight96: 540, minWidth96: 460, minHeight96: 380, dpiScale: scale);
         }
 
         private void OnBrowseClick(object sender, EventArgs e)

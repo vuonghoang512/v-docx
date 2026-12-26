@@ -1,7 +1,7 @@
 {
-  "version": "1.6.0",
-  "releaseDate": "2026-12-22",
+  "version": "1.7.0",
+  "releaseDate": "2026-12-26",
   "fileName": "V-docx_Setup.exe",
   "downloadUrl": "https://github.com/vuonghoang512/v-docx/releases/latest/download/V-docx_Setup.exe",
-  "releaseNotes": "- Tích hợp tính năng Kiểm tra & Cập nhật phiên bản mới (trực tuyến, mạng nội bộ LAN hoặc chọn tệp Setup.exe).\n- Tự động nhận diện văn bản đã đánh sẵn (NĐ 30 hay Hướng dẫn 05-HD/VPTW) và định dạng đầy đủ Tiêu đề, Trích yếu, Kính gửi, Căn cứ, Đề mục, Nội dung, Nơi nhận và Chữ ký.\n- Sửa triệt để lỗi quét báo nhầm số trang chưa căn giữa.\n- Sửa lỗi báo nhầm chính tả với từ 'loại' và các vần oai/oay/oeo/uya/uyu tương tự."
+  "releaseNotes": "- Tối ưu hóa toàn diện giao diện V-docx cho máy tính màn hình độ phân giải cao (High-DPI 125%–250%, Full HD/2K/4K) và laptop màn hình nhỏ (1280x720, 1366x768, 13–14 inch).\n- Khắc phục triệt để lỗi cắt chữ, chồng lấn nút bấm, ẩn mất nút Lưu/Áp dụng dưới đáy màn hình hoặc tràn viền ở mọi hộp thoại (Kho 34 mẫu, Đơn vị & Người ký, Canh giãn dòng, Chèn hình cố định, Tạo Mục lục, Cập nhật, Xem trước sửa lỗi, Bản quyền).\n- Tự động co giãn chiều rộng bảng Soát lỗi bên phải theo DPI & kích thước màn hình, tự xuống dòng các nút phụ và tự chia tỷ lệ cột danh sách lỗi.\n- Mở rộng hỗ trợ kéo giãn/phóng to hộp thoại, cuộn dọc thông minh và tự căn giữa đúng màn hình đang mở Microsoft Word."
 }
